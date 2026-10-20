@@ -37,7 +37,7 @@ pub async fn edit_statement(
                 "
                 MATCH (statement:Statement {uid: $uid})<-[span:CONTAINS]-()
                 LET oldText = statement.text
-                SET statement.text = $text, span.startTime = $startTime, span.endTime = $endTime
+                SET statement.text = $text, statement.updatedAt = datetime(), span.startTime = $startTime, span.endTime = $endTime
                 RETURN statement, oldText, span
             ",
             )
@@ -84,6 +84,7 @@ pub async fn edit_statement(
                 "
                 MATCH (statement:Statement {uid: $uid})
                 CALL db.create.setNodeVectorProperty(statement, 'embedding', $vector)
+                SET statement.embeddedAt = datetime()
             ",
             )
             .param("uid", input.uid)

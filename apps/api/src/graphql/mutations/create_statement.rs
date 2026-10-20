@@ -46,7 +46,9 @@ pub async fn create_statement(
                 CREATE (statement:Statement $statementParams)
                 MERGE (statement)<-[span:CONTAINS]-(transcript)
                 MERGE (statement)<-[:SAYS]-(interviewee)
-                SET span = $spanParams
+                SET span = $spanParams,
+                    statement.createdAt = datetime(),
+                    statement.updatedAt = datetime()
                 RETURN statement, span
             "#,
             )
@@ -80,6 +82,7 @@ pub async fn create_statement(
                 r#"
                     MATCH (statement:Statement {uid: $uid})
                     CALL db.create.setNodeVectorProperty(statement, 'embedding', $vector)
+                    SET statement.embeddedAt = datetime()
                 "#,
             )
             .param("uid", statement_uid.clone())

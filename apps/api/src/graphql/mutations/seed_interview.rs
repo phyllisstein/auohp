@@ -207,7 +207,8 @@ async fn embed_statements(
                 "
                     UNWIND {items} AS item
                     MATCH (s:Statement {{uid: item.uid}})
-                    SET s.embedding = vector(item.vector, 1024, FLOAT64)
+                    SET s.embedding = vector(item.vector, 1024, FLOAT64),
+                        s.embeddedAt = datetime()
                 ",
                 items = items,
             ))
@@ -364,7 +365,9 @@ pub async fn seed_interview(
                 CREATE (statement:Statement {{
                     uid: s.uid,
                     text: s.text,
-                    words: s.words
+                    words: s.words,
+                    createdAt: datetime(),
+                    updatedAt: datetime()
                  }})
 
                 CREATE (transcript)-[:CONTAINS {{

@@ -95,6 +95,13 @@ async fn main() -> Result<()> {
     .await?;
     info!("ensured searchable text Statement index");
 
+    // Plain index, not a uniqueness constraint: Aura may hold duplicate uids.
+    db.run(neo4rs::query(
+        "CREATE INDEX statement_uid IF NOT EXISTS FOR (s:Statement) ON (s.uid)",
+    ))
+    .await?;
+    info!("ensured Statement uid index");
+
     let embedder = Embedder::new().expect("failed to load embedding model");
     info!("loaded embedding model ({}-dim)", &embedder.dimensions());
     let embed_handler = std::sync::Arc::new(EmbedderHandle::new(embedder));
