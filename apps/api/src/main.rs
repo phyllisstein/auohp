@@ -16,6 +16,7 @@ use axum::{
 };
 use http::StatusCode;
 use std::sync::Arc;
+use tokio::signal::unix::{SignalKind, signal};
 use tower::ServiceBuilder;
 use tower_http::{cors::CorsLayer, trace::TraceLayer};
 use tracing::{error, info};
@@ -159,12 +160,21 @@ async fn main() -> Result<()> {
     axum::serve(listener, app)
         .with_graceful_shutdown(shutdown_signal())
         .await?;
+    info!("HTTP server drained; exiting");
 
     Ok(())
 }
 
+// develop.sh and `docker stop` send SIGTERM; a terminal sends SIGINT.
 async fn shutdown_signal() {
-    tokio::signal::ctrl_c()
-        .await
-        .expect("failed to install Ctrl+C signal handler");
+    let mut terminate =
+        signal(SignalKind::terminate()).expect("failed to install SIGTERM handler");
+    let name = tokio::select! {
+        result = tokio::signal::ctrl_c() => {
+            result.expect("failed to install SIGINT handler");
+            "SIGINT"
+        }
+        _ = terminate.recv() => "SIGTERM",
+    };
+    info!("received {name}; draining HTTP connections");
 }

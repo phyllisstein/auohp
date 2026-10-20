@@ -51,6 +51,8 @@ Logs: `verify logs` shows the app container (watchman plus API output), `verify 
 
 The app container bind-mounts the working tree, so it always runs your current checkout, uncommitted edits included. Watchman restarts the API when `*.rs`, `Cargo.toml`, `Cargo.lock`, or `.env` change under `apps/api` or `packages/core`, and restarts the editor when `.env`, `tsconfig.json`, or `vite.config.ts` change under `apps/editor`. After an edit, wait for `/health` again before driving. Vite hot-reloads other editor files.
 
+`verify restart` restarts the API without an edit. It runs `develop.sh api` in the container, the same path the watchman trigger takes, and waits for `/health` (2700s, override with `VERIFY_API_TIMEOUT`). `develop.sh` sends SIGTERM to the old API's process group and waits up to 10s before escalating to SIGKILL. The API logs `received SIGTERM; draining HTTP connections`, then `HTTP server drained; exiting`. A `Group <pgid> ignored SIGTERM after 10s; sending SIGKILL.` line means the shutdown hung. `docker compose stop app` takes the same path: the container's PID 1 traps SIGTERM and stops the API, then the editor.
+
 ## Drive
 
 Pick the feature from `features/README.md` and follow its file. The harness surfaces:
@@ -94,6 +96,7 @@ Runs `compose down -v --remove-orphans` for `auohp-verify` only. That removes it
 | --- | --- |
 | `up` | Launch, install, and wait until both surfaces are usable. Starts a new run ID. |
 | `doctor` | Read-only health and isolation check. Exit 1 if not healthy. |
+| `restart` | Restart the API through `develop.sh api` (SIGTERM, graceful drain) and wait for `/health`. |
 | `seed [transcript]` | Seed a transcript file or directory (default `assets/current/003_moises_agosto.json`) and wait for its embeddings. |
 | `gql <query\|file> [vars-json]` | POST GraphQL and pretty-print the response. |
 | `cypher <query>` | Read-only Cypher against the verify graph. |

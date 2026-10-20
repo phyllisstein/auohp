@@ -172,6 +172,14 @@ cmd_logs() {
     esac
 }
 
+cmd_restart() {
+    # The same path the watchman trigger takes. Output goes to the log the
+    # container's PID 1 tails, so `verify logs` and `doctor` still see the API.
+    compose exec -T app bash -c \
+        './scripts/watchman/develop.sh api >>/usr/local/var/run/watchman/root-state/log 2>&1'
+    wait_for "API at $API/health" "${VERIFY_API_TIMEOUT:-2700}" curl -fsS "$API/health"
+}
+
 cmd_down() {
     # `down -v` removes this project's own volumes (graph_data, node_modules)
     # and leaves external ones---the dev stack's Rust caches---alone. Evidence
@@ -182,7 +190,7 @@ cmd_down() {
 }
 
 case "${1:-}" in
-up | doctor | seed | gql | cypher | evidence | logs | down)
+up | doctor | restart | seed | gql | cypher | evidence | logs | down)
     sub="$1"
     shift
     "cmd_$sub" "$@"

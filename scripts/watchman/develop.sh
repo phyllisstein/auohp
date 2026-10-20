@@ -135,7 +135,13 @@ configure_watches() {
 watch_watchman() {
     echo "Logging watchman..."
     configure_watches
-    tail -f /usr/local/var/run/watchman/root-state/log
+
+    # As PID 1, bash receives `docker stop`'s SIGTERM only if it traps it, and
+    # the services sit in their own sessions, so nothing else would forward it.
+    # Traps fire during `wait` but not during a foreground command, hence `&`.
+    trap 'stop_service api; stop_service editor; exit 0' TERM INT
+    tail -f /usr/local/var/run/watchman/root-state/log &
+    wait $!
 }
 
 pnpm_install() {
