@@ -1,0 +1,45 @@
+# Overlay for the `auohp-verify` Compose project. Layered on top of the root
+# docker-compose.yml by `bin/verify`; never used on its own.
+#
+# What it changes, and why:
+#   - Detaches both services from nginx-proxy and blanks their vhost env, so
+#     the proxy never routes `editor.auohp.localhost` / `api.auohp.localhost`
+#     to a verification container.
+#   - Publishes the app on fixed loopback ports (API 16060, editor 13030) and
+#     drops neo4j's host ports, which would otherwise collide with the dev
+#     stack's 7474/7687.
+#   - Swaps the app's `environment` secret for verify.env. The root .env points
+#     NEO4J_URI at a Neo4j Aura instance, and develop.sh sources the secret
+#     over any compose `environment:` value, so this is the only override
+#     that keeps verification writes in the local, disposable graph.
+#   - Reuses the dev stack's Rust build caches as external volumes, so a
+#     verification launch doesn't pay for a cold `cargo build`. Data volumes
+#     (graph_data, node_modules) stay per-project and start empty.
+
+services:
+  app:
+    networks: !reset [default]
+    environment:
+      VIRTUAL_HOST_MULTIPORTS: ""
+    extra_hosts: !reset []
+    ports:
+      - "127.0.0.1:16060:6060"
+      - "127.0.0.1:13030:3030"
+
+  neo4j:
+    networks: !reset [default]
+    environment:
+      VIRTUAL_HOST_MULTIPORTS: ""
+    ports: !reset []
+
+secrets:
+  environment:
+    file: .claude/skills/verify/verify.env
+
+volumes:
+  rust_target:
+    external: true
+    name: auohp_rust_target
+  cargo_registry:
+    external: true
+    name: auohp_cargo_registry
