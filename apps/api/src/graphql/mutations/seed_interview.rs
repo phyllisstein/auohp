@@ -1,4 +1,5 @@
 use crate::graphql::queries::interviews::Interview;
+use crate::jobs::{self, EmbedStatements, Scope, Trigger};
 use crate::neo4j::Db;
 use crate::uid;
 use async_graphql::{Context, Enum, InputObject, SimpleObject};
@@ -133,93 +134,6 @@ pub struct SeedInterviewPayload {
     /// mutation returns; vector search results for this interview will not be
     /// available until that task completes.
     pub embeddings_queued: bool,
-}
-
-// ---------------------------------------------------------------------------
-// Background embedding task
-// ---------------------------------------------------------------------------
-
-/// Embeds `texts` with `embedder` and writes the resulting vectors back to
-/// the matching Statement nodes in Neo4j.
-///
-/// This function is intentionally fire-and-forget: it is spawned with
-/// `tokio::spawn` after the seed transaction commits, so the mutation can
-/// return to the caller immediately. Errors are logged rather than surfaced,
-/// because there is no live caller to receive them.
-///
-/// If the server restarts before this completes, the affected Statement nodes
-/// simply won't have embeddings yet---re-running `seedInterview` for the same
-/// interview will re-embed them (MATCH … SET is idempotent).
-///
-/// FIXME: The only reason each item has a UID at present is to support this
-/// method. Without this, a UID would be overkill. It would be ideal to match
-/// statements some other way
-async fn embed_statements(
-    db: Db,
-    embedder: Arc<EmbedderHandle>,
-    uids: Vec<String>,
-    texts: Vec<String>,
-) {
-    // `embed_background` (not `embed`) is deliberate: this path runs for a
-    // whole interview's worth of statements at once. The worker services this
-    // queue only when no search is waiting, *and* slices this batch internally
-    // so search requests are serviced between sub-batches rather than after the
-    // whole interview. See `EmbedderHandle` in `auohp_core::embeddings::worker`.
-    let embedder = embedder.clone();
-    let vectors = match embedder.embed_background(texts).await {
-        Ok(v) => v,
-        Err(e) => {
-            tracing::error!(error = %e, "embedding failed");
-            return;
-        }
-    };
-
-    tracing::info!(
-        count = vectors.len(),
-        dims = vectors.first().map(|v| v.len()).unwrap_or(0),
-        "background task: embedding complete, writing to Neo4j"
-    );
-
-    const EMBED_BATCH: usize = 100;
-    for (idx, chunk) in uids
-        .iter()
-        .zip(vectors.iter())
-        .collect::<Vec<_>>()
-        .chunks(EMBED_BATCH)
-        .enumerate()
-    {
-        tracing::info!(idx, "seeding vector batch");
-
-        let items: Vec<BoltType> = chunk
-            .iter()
-            .map(|(uid, vector)| {
-                let vec_bolt: Vec<BoltType> =
-                    vector.iter().map(|&v| BoltType::from(v as f64)).collect();
-                bolt_map(vec![
-                    ("uid", BoltType::from(uid.as_str())),
-                    ("vector", BoltType::from(vec_bolt)),
-                ])
-            })
-            .collect();
-
-        if let Err(e) = db
-            .run(query!(
-                "
-                    UNWIND {items} AS item
-                    MATCH (s:Statement {{uid: item.uid}})
-                    SET s.embedding = vector(item.vector, 1024, FLOAT64),
-                        s.embeddedAt = datetime()
-                ",
-                items = items,
-            ))
-            .await
-        {
-            tracing::error!(error = %e, "failed to write embedding batch to Neo4j");
-            return;
-        }
-    }
-
-    tracing::info!("background task: embeddings written successfully");
 }
 
 // ---------------------------------------------------------------------------
@@ -404,16 +318,10 @@ pub async fn seed_interview(
         "transaction successfully committed"
     );
 
-    // ── Enqueue background embedding ──────────────────────────────────────
+    // ── Embed in the background ─────────────────────────────────────────
     //
-    // We commit first so the interview is immediately visible, then hand
-    // embedding off to a detached Tokio task.
-    //
-    // `tokio::spawn` returns a `JoinHandle` that we intentionally drop here
-    // (by not binding it). The task continues running in the background
-    // independently of this async frame. Errors are logged inside
-    // `embed_statements`; if the server restarts mid-job, the affected
-    // Statement nodes will simply lack embeddings until the next seed run.
+    // The spawned task dies with the process, leaving its Run `running`; a
+    // later Run covering this interview embeds whatever it left.
     let skip_embedding = match std::env::var("SKIP_SEED_EMBEDDING") {
         Ok(val) => !val.is_empty(),
         Err(_) => false,
@@ -426,21 +334,17 @@ pub async fn seed_interview(
             "skipping embeddings: SKIP_SEED_EMBEDDING envvar is set"
         )
     } else {
+        let job = EmbedStatements {
+            scope: Scope::Interview(interview_uid.clone()),
+            trigger: Trigger::Seed,
+        };
+        let db = db.clone();
         let embedder = ctx.data::<Arc<EmbedderHandle>>()?.clone();
-        let texts: Vec<String> = segments
-            .iter()
-            .map(|s| &s.input)
-            .map(|i| i.text.clone())
-            .collect();
-        let uids: Vec<String> = segments.iter().map(|s| s.uid.clone()).collect();
-        tracing::info!(
-            statement_count = texts.len(),
-            interview_uid,
-            transcript_uid,
-            interviewee = input.interviewee.clone(),
-            "populating statement embeddings"
-        );
-        tokio::spawn(embed_statements(db.clone(), embedder, uids, texts));
+        tokio::spawn(async move {
+            if let Err(e) = jobs::embed_statements(db, embedder, job).await {
+                tracing::error!(error = ?e, "embedding run failed");
+            }
+        });
     }
 
     // ── Build response ──────────────────────────────────────────────────

@@ -21,7 +21,7 @@
 use anyhow::anyhow;
 use tokio::sync::{mpsc, oneshot};
 
-use super::embedder::Embedder;
+use super::embedder::{Embedder, Recipe};
 
 /// The return type of `EmbedderHandle::embed`. One `Vec<f32>` per input text.
 pub type EmbedResult = anyhow::Result<Vec<Vec<f32>>>;
@@ -117,6 +117,8 @@ pub struct EmbedderHandle {
     priority_tx: mpsc::Sender<EmbedRequest>,
     /// Bulk seeding. Drained only when priority is empty.
     background_tx: mpsc::Sender<EmbedRequest>,
+    /// Copied out before the `Embedder` moves into the worker thread.
+    recipe: Recipe,
 }
 
 impl EmbedderHandle {
@@ -137,6 +139,7 @@ impl EmbedderHandle {
     ///     `send`, so a small capacity means seeding self-throttles to the
     ///     worker's drain rate --- predictable memory, no unbounded queue.
     pub fn new(mut embedder: Embedder) -> Self {
+        let recipe = embedder.recipe().clone();
         let (priority_tx, mut priority_rx) = mpsc::channel::<EmbedRequest>(16);
         let (background_tx, mut background_rx) = mpsc::channel::<EmbedRequest>(4);
 
@@ -203,7 +206,13 @@ impl EmbedderHandle {
         Self {
             priority_tx,
             background_tx,
+            recipe,
         }
+    }
+
+    /// Provenance of the model the worker runs.
+    pub fn recipe(&self) -> &Recipe {
+        &self.recipe
     }
 
     /// Embed a batch of texts on the **priority** queue. Use this for

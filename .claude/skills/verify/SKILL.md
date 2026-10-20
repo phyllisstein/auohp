@@ -10,6 +10,7 @@ Everything runs through `.claude/skills/verify/bin/verify` (call it from the rep
 - swaps the app's `environment` secret for `verify.env`, so the API talks to the project-local Neo4j. The root `.env` points `NEO4J_URI` at a Neo4j Aura instance, and `scripts/watchman/develop.sh` sources the secret over any compose `environment:` value.
 - detaches both containers from `nginx-proxy` and blanks their vhosts.
 - publishes the API on `127.0.0.1:16060` and the editor on `127.0.0.1:13030`, and keeps Neo4j off host ports.
+- mounts the git common dir read-only at its host path, so `git rev-parse HEAD` works in a worktree checkout (whose `.git` file names a host-absolute gitdir) and `apps/api/build.rs` stamps embedding Runs with the real commit.
 - reuses the dev stack's `auohp_rust_target` and `auohp_cargo_registry` volumes, so launch skips a cold `cargo build`. `graph_data` and `node_modules` belong to the project and start empty.
 
 Never drive the dev stack (`auohp-*` containers, `api.auohp.localhost`, `editor.auohp.localhost`) or Aura. Only one verification stack can run at a time because the ports are fixed. `verify up` refuses to start when `auohp-verify` already has containers.

@@ -12,6 +12,10 @@
 #     NEO4J_URI at a Neo4j Aura instance, and develop.sh sources the secret
 #     over any compose `environment:` value, so this is the only override
 #     that keeps verification writes in the local, disposable graph.
+#   - Mounts the git common dir read-only at its host path. In a worktree,
+#     /app/.git is a file naming that host-absolute gitdir, so without it
+#     `git rev-parse HEAD` fails in the container and apps/api/build.rs stamps
+#     embedding Runs with an unknown commit.
 #   - Reuses the dev stack's Rust build caches as external volumes, so a
 #     verification launch doesn't pay for a cold `cargo build`. Data volumes
 #     (graph_data, node_modules) stay per-project and start empty.
@@ -25,6 +29,11 @@ services:
     ports:
       - "127.0.0.1:16060:6060"
       - "127.0.0.1:13030:3030"
+    volumes:
+      - type: bind
+        source: ${VERIFY_GIT_COMMON_DIR:?set by bin/verify}
+        target: ${VERIFY_GIT_COMMON_DIR}
+        read_only: true
 
   neo4j:
     networks: !reset [default]

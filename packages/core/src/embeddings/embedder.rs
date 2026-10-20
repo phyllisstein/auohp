@@ -13,12 +13,44 @@
 //!                           use this in request handlers so ONNX inference never
 //!                           blocks the async executor.
 //!   - `EmbedResult`     --- type alias for the return type of `embed()`.
+//!   - `Recipe`          --- the export's provenance, from `recipe.json`.
 
 use crate::models;
 use anyhow::{Context, Result};
 use fastembed::{InitOptionsUserDefined, TextEmbedding, TokenizerFiles, UserDefinedEmbeddingModel};
 
 const QWEN_MODEL_DIR: &str = "Qwen3-Embedding-0.6B";
+
+/// The export recipe `scripts/download-models.py` writes beside the weights as
+/// `recipe.json`. An embedding Run records it, so a vector can be traced to
+/// the model, upstream revision, and quantization that produced it.
+#[derive(Clone, Debug)]
+pub struct Recipe {
+    /// Hugging Face model id, e.g. `Qwen/Qwen3-Embedding-0.6B`.
+    pub model: String,
+    /// Hugging Face commit the export was built from.
+    pub revision: String,
+    /// The whole recipe, re-serialized as compact JSON.
+    pub json: String,
+}
+
+impl Recipe {
+    fn parse(bytes: &[u8]) -> Result<Self> {
+        let json: serde_json::Value =
+            serde_json::from_slice(bytes).context("recipe.json is not JSON")?;
+        let field = |key: &str| {
+            json[key]
+                .as_str()
+                .map(str::to_owned)
+                .with_context(|| format!("recipe.json has no string `{key}`"))
+        };
+        Ok(Self {
+            model: field("model")?,
+            revision: field("revision")?,
+            json: json.to_string(),
+        })
+    }
+}
 
 /// Drives the ONNX embedding session directly.
 ///
@@ -30,6 +62,7 @@ const QWEN_MODEL_DIR: &str = "Qwen3-Embedding-0.6B";
 pub struct Embedder {
     model: TextEmbedding,
     dimensions: usize,
+    recipe: Recipe,
 }
 
 impl Embedder {
@@ -45,6 +78,7 @@ impl Embedder {
                 .with_context(|| format!("failed to read {}/{}", QWEN_MODEL_DIR, name))
         };
 
+        let recipe = Recipe::parse(&read("recipe.json")?)?;
         let onnx_file = read("model.onnx")?;
         let tokenizer_files = TokenizerFiles {
             tokenizer_file: read("tokenizer.json")?,
@@ -65,6 +99,7 @@ impl Embedder {
         Ok(Self {
             model,
             dimensions: 1024,
+            recipe,
         })
     }
 
@@ -80,5 +115,10 @@ impl Embedder {
     /// The dimensionality of the embedding vectors (768 for nomic-embed-text-v1.5).
     pub fn dimensions(&self) -> usize {
         self.dimensions
+    }
+
+    /// Provenance of the loaded export.
+    pub fn recipe(&self) -> &Recipe {
+        &self.recipe
     }
 }

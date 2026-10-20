@@ -1,6 +1,7 @@
 use rustls::crypto::{CryptoProvider, aws_lc_rs};
 mod captions;
 mod graphql;
+mod jobs;
 mod neo4j;
 mod uid;
 use anyhow::Result;
@@ -102,6 +103,12 @@ async fn main() -> Result<()> {
     ))
     .await?;
     info!("ensured Statement uid index");
+
+    db.run(neo4rs::query(
+        "CREATE CONSTRAINT run_uid IF NOT EXISTS FOR (r:Run) REQUIRE r.uid IS UNIQUE",
+    ))
+    .await?;
+    info!("ensured Run uid constraint");
 
     let embedder = Embedder::new().expect("failed to load embedding model");
     info!("loaded embedding model ({}-dim)", &embedder.dimensions());

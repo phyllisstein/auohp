@@ -13,6 +13,7 @@ EVIDENCE_ROOT="$REPO_ROOT/target/verify"
 RUN_ID_FILE="$EVIDENCE_ROOT/.run-id"
 
 compose() {
+    VERIFY_GIT_COMMON_DIR="$(git -C "$REPO_ROOT" rev-parse --path-format=absolute --git-common-dir)" \
     docker compose -p "$PROJECT" \
         --project-directory "$REPO_ROOT" \
         -f "$REPO_ROOT/docker-compose.yml" \
