@@ -17,7 +17,9 @@ use axum::{
 };
 use http::StatusCode;
 use std::sync::Arc;
+use std::time::Duration;
 use tokio::signal::unix::{SignalKind, signal};
+use tokio::sync::oneshot;
 use tower::ServiceBuilder;
 use tower_http::{cors::CorsLayer, trace::TraceLayer};
 use tracing::{error, info};
@@ -114,8 +116,21 @@ async fn main() -> Result<()> {
     info!("loaded embedding model ({}-dim)", &embedder.dimensions());
     let embed_handler = std::sync::Arc::new(EmbedderHandle::new(embedder));
 
+    let jobs_db =
+        std::env::var("JOBS_DB_PATH").unwrap_or_else(|_| "/var/lib/auohp/jobs.sqlite".to_string());
+    let queue = jobs::open(&jobs_db).await?;
+    info!("opened job queue at {jobs_db}");
+
+    let (stop_workers, workers_stopped) = oneshot::channel::<()>();
+    let workers = tokio::spawn(jobs::work(
+        queue.clone(),
+        Arc::clone(&db),
+        Arc::clone(&embed_handler),
+        workers_stopped,
+    ));
+
     let captions_db = Arc::clone(&db);
-    let schema = graphql::build_schema(db, embed_handler);
+    let schema = graphql::build_schema(db, embed_handler, queue);
 
     let app =
         Router::new()
@@ -169,8 +184,22 @@ async fn main() -> Result<()> {
         .await?;
     info!("HTTP server drained; exiting");
 
-    Ok(())
+    let _ = stop_workers.send(());
+    if tokio::time::timeout(WORKER_GRACE, workers).await.is_ok() {
+        info!("workers stopped");
+        return Ok(());
+    }
+
+    // A Run outlasts docker's 3s stop window, and dropping the runtime would
+    // still wait out the embedder's current batch. Exiting now abandons the
+    // task unacked; the next boot's worker re-enqueues it once this boot's
+    // worker misses its heartbeats.
+    info!("abandoned in-flight embedding task; it resumes after restart");
+    std::process::exit(0);
 }
+
+/// Long enough for an idle worker to flush its acks.
+const WORKER_GRACE: Duration = Duration::from_millis(500);
 
 // develop.sh and `docker stop` send SIGTERM; a terminal sends SIGINT.
 async fn shutdown_signal() {

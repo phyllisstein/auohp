@@ -3,10 +3,8 @@ use crate::jobs::{self, EmbedStatements, Scope, Trigger};
 use crate::neo4j::Db;
 use crate::uid;
 use async_graphql::{Context, Enum, InputObject, SimpleObject};
-use auohp_core::embeddings::EmbedderHandle;
 use neo4rs::{BoltMap, BoltString, BoltType, query};
 use serde::{Deserialize, Serialize};
-use std::sync::Arc;
 
 /// Build a BoltMap from string-key / BoltType-value pairs.
 fn bolt_map(pairs: Vec<(&str, BoltType)>) -> BoltType {
@@ -130,9 +128,9 @@ pub struct SeedInterviewPayload {
     pub interview: Interview,
     pub statement_count: i64,
     pub transcript_uid: String,
-    /// Always `true`. Embeddings are written by a background task after the
-    /// mutation returns; vector search results for this interview will not be
-    /// available until that task completes.
+    /// Whether the embedding task's row is committed to the job queue. Vector
+    /// search results for this interview are not available until that task
+    /// completes.
     pub embeddings_queued: bool,
 }
 
@@ -318,34 +316,35 @@ pub async fn seed_interview(
         "transaction successfully committed"
     );
 
-    // ── Embed in the background ─────────────────────────────────────────
+    // ── Queue embedding ─────────────────────────────────────────────────
     //
-    // The spawned task dies with the process, leaving its Run `running`; a
-    // later Run covering this interview embeds whatever it left.
+    // The interview stands without its vectors, so a failed push is logged
+    // rather than raised; the next refresh embeds it.
     let skip_embedding = match std::env::var("SKIP_SEED_EMBEDDING") {
         Ok(val) => !val.is_empty(),
         Err(_) => false,
     };
-    if skip_embedding {
+    let embeddings_queued = if skip_embedding {
         tracing::info!(
             interview_uid,
             transcript_uid,
             interviewee = input.interviewee.clone(),
             "skipping embeddings: SKIP_SEED_EMBEDDING envvar is set"
-        )
+        );
+        false
     } else {
         let job = EmbedStatements {
             scope: Scope::Interview(interview_uid.clone()),
             trigger: Trigger::Seed,
         };
-        let db = db.clone();
-        let embedder = ctx.data::<Arc<EmbedderHandle>>()?.clone();
-        tokio::spawn(async move {
-            if let Err(e) = jobs::embed_statements(db, embedder, job).await {
-                tracing::error!(error = ?e, "embedding run failed");
+        match jobs::push(ctx.data::<jobs::Queue>()?, job).await {
+            Ok(()) => true,
+            Err(e) => {
+                tracing::error!(interview_uid, error = ?e, "failed to queue embeddings");
+                false
             }
-        });
-    }
+        }
+    };
 
     // ── Build response ──────────────────────────────────────────────────
 
@@ -357,6 +356,6 @@ pub async fn seed_interview(
         },
         statement_count: segments.len() as i64,
         transcript_uid,
-        embeddings_queued: !skip_embedding,
+        embeddings_queued,
     })
 }

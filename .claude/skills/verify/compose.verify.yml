@@ -18,7 +18,7 @@
 #     embedding Runs with an unknown commit.
 #   - Reuses the dev stack's Rust build caches as external volumes, so a
 #     verification launch doesn't pay for a cold `cargo build`. Data volumes
-#     (graph_data, node_modules) stay per-project and start empty.
+#     (graph_data, jobs, node_modules) stay per-project and start empty.
 
 services:
   app:

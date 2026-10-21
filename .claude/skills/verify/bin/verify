@@ -132,7 +132,8 @@ cmd_seed() {
     numbers="$(grep -o '"number": *[0-9]*' "$out" | grep -o '[0-9]*$')"
     [[ -n "$numbers" ]] || { echo "no interview number in seed output" >&2; exit 1; }
 
-    # Embeddings are written by a background task after the mutation returns.
+    # Embeddings are written by the queued embedding task after the mutation
+    # returns.
     # Search over meaning (search.interviews) is not usable until they land.
     embedded_all() {
         local number="$1"
@@ -156,6 +157,41 @@ cmd_gql() {
 
 cmd_cypher() {
     cypher_raw "$1"
+}
+
+cmd_jobs() {
+    # The queue sits on the app container's named volume, not the host tree.
+    compose exec -T app python3 - /var/lib/auohp/jobs.sqlite <<'PY'
+import os, sqlite3, sys
+
+path = sys.argv[1]
+if not os.path.exists(path):
+    sys.exit(f"no job queue at {path} yet")
+db = sqlite3.connect(path)
+
+def show(title, sql):
+    cur = db.execute(sql)
+    print(title)
+    print("\t".join(column[0] for column in cur.description))
+    for row in cur:
+        print("\t".join("" if value is None else str(value) for value in row))
+
+show("tasks:", """
+    SELECT id, job_type AS queue, status, attempts, max_attempts, lock_by,
+           datetime(run_at, 'unixepoch') AS run_at,
+           datetime(lock_at, 'unixepoch') AS lock_at,
+           datetime(done_at, 'unixepoch') AS done_at,
+           CAST(job AS TEXT) AS job, last_result
+    FROM Jobs ORDER BY run_at, id
+""")
+print()
+show("workers:", """
+    SELECT id, worker_type AS queue,
+           datetime(started_at, 'unixepoch') AS started_at,
+           datetime(last_seen, 'unixepoch') AS last_seen
+    FROM Workers ORDER BY started_at
+""")
+PY
 }
 
 cmd_evidence() {
@@ -182,7 +218,7 @@ cmd_restart() {
 }
 
 cmd_down() {
-    # `down -v` removes this project's own volumes (graph_data, node_modules)
+    # `down -v` removes this project's own volumes (graph_data, jobs, node_modules)
     # and leaves external ones---the dev stack's Rust caches---alone. Evidence
     # under target/verify/ is on the host and is never touched.
     compose down -v --remove-orphans
@@ -191,7 +227,7 @@ cmd_down() {
 }
 
 case "${1:-}" in
-up | doctor | restart | seed | gql | cypher | evidence | logs | down)
+up | doctor | restart | seed | gql | cypher | jobs | evidence | logs | down)
     sub="$1"
     shift
     "cmd_$sub" "$@"

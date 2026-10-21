@@ -1,6 +1,6 @@
 # Seed an interview
 
-An operator loads a transcription into the graph. They run the seed script with a transcript JSON (or a directory of them), which it matches to the interview manifest by filename, the API creates the Interview, its interviewee, the Transcript, and every Statement in one transaction, and a background task then writes an embedding onto each Statement.
+An operator loads a transcription into the graph. They run the seed script with a transcript JSON (or a directory of them), which it matches to the interview manifest by filename, the API creates the Interview, its interviewee, the Transcript, and every Statement in one transaction, and a queued embedding task then writes an embedding onto each Statement.
 
 ## Sub-features
 
@@ -32,7 +32,7 @@ Preconditions:
 ## Gotchas
 
 - The script matches the transcript filename stem to the manifest by fuzzy ratio (at least 0.5). A stem too far from every manifest `filename` is skipped with `not found in the interview manifest`, and nothing is seeded.
-- `embeddingsQueued: true` only means the task was spawned. Search over meaning isn't usable until `count(s.embedding)` equals `count(s)`. `verify seed` waits for that.
+- `embeddingsQueued: true` only means the task's row is committed to the job queue. Search over meaning isn't usable until `count(s.embedding)` equals `count(s)`. `verify seed` waits for that.
 - The writer and the readers disagree on who says a statement. Seeding writes `(:Speaker)-[:SAYS]->`, while `Interview.transcript` and `search.interviews` match `<-[:SAYS]-(:Person)`. Until one side changes, both readers find nothing. See [interview-lookup](./interview-lookup.md) and [search](./search.md). Sending `speakers` from the script won't help, because the mutation ignores it.
 - When probing who `SAYS` a statement, leave the start node unlabeled (`(x)-[:SAYS]->`). A labeled probe only confirms the label you assumed.
 - `videos` stays `[]` when the Vimeo manifest has no fuzzy match. The script prints `No matching Vimeo video found` and continues.

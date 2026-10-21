@@ -73,6 +73,11 @@ chrono = "0.4"
 # Used for node UIDs in Neo4j, matching the existing TypeScript seeder.
 nanoid = "0.5"
 
+# Background jobs --- apalis runs workers over a durable queue; apalis-sqlite
+# keeps that queue in a SQLite file, so queued work survives a restart.
+apalis = "1.0.0"
+apalis-sqlite = "1.0.0"
+
 rustls = { version = "0.23", features = ["aws-lc-rs"] }
 md5 = "0.8"
 rand = "0.10"

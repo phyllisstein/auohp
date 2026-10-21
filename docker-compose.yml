@@ -37,6 +37,11 @@ services:
       - type: volume
         source: cargo_registry
         target: /usr/local/cargo/registry
+      # The job queue's SQLite file. A named volume, not a bind mount: WAL
+      # shared memory is unreliable over Docker Desktop bind mounts.
+      - type: volume
+        source: jobs
+        target: /var/lib/auohp
 
   neo4j:
     networks:
@@ -74,6 +79,7 @@ services:
 volumes:
   cargo_registry:
   graph_data:
+  jobs:
   node_modules:
   rust_target:
 
