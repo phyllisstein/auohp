@@ -119,10 +119,6 @@ impl Segmenter {
         let mut segments = Vec::new();
         let mut is_speeching = false;
         let mut speech_start_sample = 0usize;
-        // Anchored at FIRST_FRAME_OFFSET_SAMPLES: the model's first
-        // classification corresponds to a frame that doesn't start at
-        // sample 0, it starts after the receptive-field padding.
-        let mut frame_offset = FIRST_FRAME_OFFSET_SAMPLES;
 
         for window_start in (0..padded.len()).step_by(window_size) {
             let window_end = (window_start + window_size).min(padded.len());
@@ -167,17 +163,22 @@ impl Segmenter {
                     .expect("row is never empty --- n_classes > 0 by model contract");
                 let is_speech_frame = class != 0;
 
+                // Anchored to this window, not counted across windows: 589 frames
+                // x 270 samples is 159,030, short of the 160,000-sample window, so
+                // a running count falls 970 samples behind per window.
+                let frame_sample =
+                    window_start + FIRST_FRAME_OFFSET_SAMPLES + frame * FRAME_STRIDE_SAMPLES;
+
                 if is_speech_frame && !is_speeching {
-                    speech_start_sample = frame_offset;
+                    speech_start_sample = frame_sample;
                     is_speeching = true;
                 } else if !is_speech_frame && is_speeching {
                     segments.push(SpeechSegment {
                         start: speech_start_sample as f64 / sample_rate as f64,
-                        end: frame_offset as f64 / sample_rate as f64,
+                        end: frame_sample as f64 / sample_rate as f64,
                     });
                     is_speeching = false;
                 }
-                frame_offset += FRAME_STRIDE_SAMPLES;
             }
         }
 
