@@ -32,9 +32,14 @@ const GIT_HASH: &str = env!("AUOHP_GIT_HASH");
 /// would strand queued rows.
 const QUEUE: &str = "embed-statements";
 
-/// Attempts per task before its Run is marked failed. A task re-enqueued after
-/// its worker died has spent one.
-const MAX_ATTEMPTS: usize = 5;
+/// Failed attempts before a Run closes `failed`. Counted on the Run, because
+/// apalis's attempt count also rises each time a restart orphans the task.
+const MAX_FAILURES: i64 = 5;
+
+/// apalis stops refetching a failed task whose attempts reach this, so it sits
+/// out of reach and `MAX_FAILURES` decides. apalis-sqlite stores it as `i64`,
+/// where `usize::MAX` would wrap to -1 and block every retry.
+const MAX_ATTEMPTS: usize = i64::MAX as usize;
 
 /// Heartbeat and empty-queue poll interval. A worker silent for two heartbeats
 /// is presumed dead and its task re-enqueued.
@@ -159,23 +164,53 @@ pub async fn work(
 }
 
 /// Open or reopen this task's Run and embed its work set until none is left.
-/// Only the last attempt closes a Run `failed`; an earlier one leaves it
-/// running for the retry to resume.
+/// A failure leaves the Run running for apalis to retry until the Run has
+/// failed `MAX_FAILURES` times; then it closes `failed` and the task aborts.
 async fn embed_statements(
     job: EmbedStatements,
     task: TaskId,
     attempt: Attempt,
     db: Data<Db>,
     embedder: Data<Arc<EmbedderHandle>>,
-) -> Result<()> {
+) -> Result<(), BoxDynError> {
     let task = task.to_string();
-    let outcome = resume(&db, &embedder, &job, &task, attempt.current()).await;
-    let status = match &outcome {
-        Ok(()) => "done",
-        Err(_) if attempt.current() >= MAX_ATTEMPTS => "failed",
-        Err(_) => return outcome,
+    let error = match resume(&db, &embedder, &job, &task, attempt.current()).await {
+        Ok(()) => return Ok(close(&db, &task, "done").await?),
+        Err(error) => error,
     };
 
+    match record_failure(&db, &task).await {
+        Ok(failures) if failures >= MAX_FAILURES => {
+            close(&db, &task, "failed").await?;
+            Err(AbortError::new(error).into())
+        }
+        // A failure the Run couldn't record retries uncounted; it most likely
+        // shares the outage that caused it.
+        _ => Err(error.into()),
+    }
+}
+
+/// Count one failed attempt against the task's Run, returning the total.
+async fn record_failure(db: &Db, task: &str) -> Result<i64> {
+    let row = db
+        .execute(
+            query(
+                "
+                MATCH (run:Run {apalisTaskId: $task})
+                SET run.failures = coalesce(run.failures, 0) + 1
+                RETURN run.failures AS failures
+            ",
+            )
+            .param("task", task),
+        )
+        .await?
+        .next()
+        .await?
+        .context("no embedding run for task")?;
+    Ok(row.get("failures")?)
+}
+
+async fn close(db: &Db, task: &str, status: &str) -> Result<()> {
     db.run(
         query(
             "
@@ -185,14 +220,13 @@ async fn embed_statements(
                 run.count = COUNT { (:Statement)-[:EMBEDDED_BY]->(run) }
         ",
         )
-        .param("task", task.as_str())
+        .param("task", task)
         .param("status", status),
     )
     .await
     .context("failed to close embedding run")?;
     tracing::info!(task, status, "embedding run closed");
-
-    outcome
+    Ok(())
 }
 
 async fn resume(
