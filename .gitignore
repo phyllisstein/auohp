@@ -669,3 +669,4 @@ cache
 .tanstack
 .turbo/
 .pnpm-store/
+jobs.sqlite*
