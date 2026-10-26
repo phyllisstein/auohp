@@ -80,8 +80,7 @@ async fn main() -> Result<()> {
          OPTIONS {indexConfig: {
            `vector.dimensions`: 1024,
            `vector.similarity_function`: 'cosine',
-           `vector.quantization.type`: 'binary',
-           `vector.default_search_expansion_factor`: 3.0
+           `vector.quantization.type`: 'none'
          }}",
     ))
     .await?;
@@ -116,8 +115,7 @@ async fn main() -> Result<()> {
     info!("loaded embedding model ({}-dim)", &embedder.dimensions());
     let embed_handler = std::sync::Arc::new(EmbedderHandle::new(embedder));
 
-    let jobs_db =
-        std::env::var("JOBS_DB_PATH").unwrap_or_else(|_| "/var/lib/auohp/jobs.sqlite".to_string());
+    let jobs_db = std::env::var("JOBS_DB_PATH").unwrap_or_else(|_| "jobs.sqlite".to_string());
     let queue = jobs::open(&jobs_db).await?;
     info!("opened job queue at {jobs_db}");
 
@@ -203,8 +201,7 @@ const WORKER_GRACE: Duration = Duration::from_millis(500);
 
 // develop.sh and `docker stop` send SIGTERM; a terminal sends SIGINT.
 async fn shutdown_signal() {
-    let mut terminate =
-        signal(SignalKind::terminate()).expect("failed to install SIGTERM handler");
+    let mut terminate = signal(SignalKind::terminate()).expect("failed to install SIGTERM handler");
     let name = tokio::select! {
         result = tokio::signal::ctrl_c() => {
             result.expect("failed to install SIGINT handler");
