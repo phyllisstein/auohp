@@ -26,8 +26,8 @@ pub struct SeedInterviewInput {
     pub number: i64,
     /// ISO 8601 date string, e.g. "2003-05-05".
     pub date: String,
-    /// Display name for the interviewee (e.g. "Lei Chou").
-    pub interviewee: String,
+    /// Display name for the narrator (e.g. "Lei Chou").
+    pub narrator: String,
     /// Maps diarization labels to person names and roles.
     /// Optional --- omit when speaker labels are not yet assigned.
     pub speakers: Option<Vec<SpeakerMappingInput>>,
@@ -58,8 +58,8 @@ impl From<SpeakerMappingInput> for BoltType {
         ];
 
         match speaker_mapping.role {
-            Some(SpeakerRole::Interviewee) => {
-                pairs.push(("role", BoltType::from("Interviewee")));
+            Some(SpeakerRole::Narrator) => {
+                pairs.push(("role", BoltType::from("Narrator")));
             }
             Some(SpeakerRole::Interviewer) => {
                 pairs.push(("role", BoltType::from("Interviewer")));
@@ -75,11 +75,11 @@ impl From<SpeakerMappingInput> for BoltType {
     }
 }
 
-/// Whether a speaker is an interviewer or the interviewee.
+/// Whether a speaker is an interviewer or the narrator.
 #[derive(Enum, Copy, Clone, Eq, PartialEq, Deserialize, Serialize, Debug)]
 pub enum SpeakerRole {
     Interviewer,
-    Interviewee,
+    Narrator,
 }
 
 /// A single transcript segment from the transcription pipeline.
@@ -159,14 +159,14 @@ pub async fn seed_interview(
 
     let interview_uid = uid::generate();
     let transcript_uid = uid::generate();
-    let interviewee_uid = uid::generate();
+    let narrator_uid = uid::generate();
 
     // ── Phase 1: interview scaffold ──────────────────────────────────────
 
     tracing::info!(
         interview_uid,
         transcript_uid,
-        interviewee = input.interviewee.clone(),
+        narrator = input.narrator.clone(),
         interview_number = input.number,
         "creating new interview nodes"
     );
@@ -190,19 +190,23 @@ pub async fn seed_interview(
                         uid: $interviewUid,
                         number: $interviewNumber,
                         date: date($interviewDate),
-                        interviewee: $intervieweeName
+                        narrator: $narratorName,
+                        createdAt: datetime(),
+                        updatedAt: datetime()
                     })
             MERGE (transcript:Transcript {uid: $transcriptUid})
-            MERGE (interviewee:Person {name: $intervieweeName, uid: $intervieweeUid})
-            MERGE (interview)-[:INTERVIEWS]->(interviewee)
+                ON CREATE SET transcript.createdAt = datetime(), transcript.updatedAt = datetime()
+            MERGE (narrator:Person {name: $narratorName, uid: $narratorUid})
+                ON CREATE SET narrator.createdAt = datetime(), narrator.updatedAt = datetime()
+            MERGE (interview)-[:INTERVIEWS]->(narrator)
             MERGE (interview)-[:HAS_TRANSCRIPT]->(transcript)
         "#,
         )
         .param("interviewUid", interview_uid.clone())
         .param("interviewNumber", input.number)
-        .param("intervieweeName", input.interviewee.clone())
+        .param("narratorName", input.narrator.clone())
         .param("transcriptUid", transcript_uid.clone())
-        .param("intervieweeUid", interviewee_uid.clone())
+        .param("narratorUid", narrator_uid.clone())
         .param("interviewDate", input.date.clone()),
     )
     .await?;
@@ -215,7 +219,7 @@ pub async fn seed_interview(
         txn.run(query!(
             r#"
                 MATCH (i:Interview {{uid: {interviewUid}}})
-                CREATE (i)-[:HAS_ASSET]->(video:Vimeo:Asset {{vimeoId: {vid}}})
+                CREATE (i)-[:HAS_ASSET]->(video:Vimeo:Asset {{vimeoId: {vid}, createdAt: datetime(), updatedAt: datetime()}})
                 RETURN video
             "#,
             vid = vimeo_id.clone(),
@@ -227,7 +231,7 @@ pub async fn seed_interview(
     tracing::info!(
         interview_uid,
         transcript_uid,
-        interviewee = input.interviewee.clone(),
+        narrator = input.narrator.clone(),
         "interview nodes created"
     );
 
@@ -287,7 +291,7 @@ pub async fn seed_interview(
                    endTime: s.endTime
                  }}]->(statement)
 
-                MERGE (transcript)-[:WITH_SPEAKER]->(speaker:Speaker {{label: coalesce(s.speaker, "SPEAKER_??")}})
+                MERGE (transcript)-[:WITH_SPEAKER]->(speaker:Speaker {{label: coalesce(s.speaker, "SPEAKER_??"), createdAt: datetime(), updatedAt: datetime()}})
                 MERGE (speaker)-[:SAYS]->(statement)
             "#,
             transcriptUid = transcript_uid.clone(),
@@ -305,14 +309,14 @@ pub async fn seed_interview(
     tracing::info!(
         interview_uid,
         transcript_uid,
-        interviewee = input.interviewee.clone(),
+        narrator = input.narrator.clone(),
         "committing transaction..."
     );
     txn.commit().await?;
     tracing::info!(
         interview_uid,
         transcript_uid,
-        interviewee = input.interviewee.clone(),
+        narrator = input.narrator.clone(),
         "transaction successfully committed"
     );
 
@@ -328,7 +332,7 @@ pub async fn seed_interview(
         tracing::info!(
             interview_uid,
             transcript_uid,
-            interviewee = input.interviewee.clone(),
+            narrator = input.narrator.clone(),
             "skipping embeddings: SKIP_SEED_EMBEDDING envvar is set"
         );
         false

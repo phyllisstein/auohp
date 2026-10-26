@@ -4,1046 +4,1046 @@
 # date field isn't a single simple date (see interview_date instead).
 interviews:
   - interview_number: 2
-    interviewee: Robert Vazquez-Pacheco
+    narrator: Robert Vazquez-Pacheco
     interviewer: Sarah Schulman
     interview_date: 2002-12-14
     copyright_year: 2003
     filename: 002 - Robert Vazquez-Pacheco.pdf
   - interview_number: 3
-    interviewee: Moises Agosto
+    narrator: Moises Agosto
     interviewer: Sarah Schulman
     interview_date: 2002-12-14
     copyright_year: 2003
     filename: 003 - Moises Agosto.pdf
   - interview_number: 4
-    interviewee: Gregg Bordowitz
+    narrator: Gregg Bordowitz
     interviewer: Sarah Schulman
     interview_date: 2002-12-17
     copyright_year: 2003
     filename: 004 - Gregg Bordowitz.pdf
   - interview_number: 5
-    interviewee: Jean Carlomusto
+    narrator: Jean Carlomusto
     interviewer: Sarah Schulman
     interview_date: 2002-12-19
     copyright_year: 2003
     filename: 005 - Jean Carlomusto.pdf
   - interview_number: 11
-    interviewee: Ann Philbin
+    narrator: Ann Philbin
     interviewer: Sarah Schulman
     interview_date: 2003-01-21
     copyright_year: 2003
     filename: 011 - Ann Philbin.pdf
   - interview_number: 12
-    interviewee: Mark Harrington
+    narrator: Mark Harrington
     interviewer: Sarah Schulman
     interview_date: 2003-03-08
     copyright_year: 2003
     filename: 012 - Mark Harrington.pdf
   - interview_number: 21
-    interviewee: Russell Pritchard
+    narrator: Russell Pritchard
     interviewer: Sarah Schulman
     interview_date: 2003-04-23
     copyright_year: 2004
     filename: 021 - Russell Pritchard.pdf
   - interview_number: 22
-    interviewee: Rick Loftus
+    narrator: Rick Loftus
     interviewer: Sarah Schulman
     interview_date: 2003-04-26
     copyright_year: 2004
     filename: 022 - Rick Loftus.pdf
   - interview_number: 23
-    interviewee: Emily Nahmanson
+    narrator: Emily Nahmanson
     interviewer: Sarah Schulman
     interview_date: 2003-04-27
     copyright_year: 2004
     filename: 023 - Emily Nahmanson.pdf
   - interview_number: 24
-    interviewee: Kendall Thomas
+    narrator: Kendall Thomas
     interviewer: Sarah Schulman
     interview_date: 2003-05-03
     copyright_year: 2004
     filename: 024 - Kendall Thomas.pdf
   - interview_number: 25
-    interviewee: Lei Chou
+    narrator: Lei Chou
     interviewer: Sarah Schulman
     interview_date: 2003-05-05
     copyright_year: 2004
     filename: 025 - Lei Chou.pdf
   - interview_number: 26
-    interviewee: Iris Long
+    narrator: Iris Long
     interviewer: Sarah Schulman
     interview_date: 2003-05-16
     copyright_year: 2004
     filename: 026 - Iris Long.pdf
   - interview_number: 27
-    interviewee: Ann Northrop
+    narrator: Ann Northrop
     interviewer: Sarah Schulman
     interview_date: 2003-05-28
     copyright_year: 2004
     filename: 027 - Ann Northrop.pdf
   - interview_number: 28
-    interviewee: Richard Deagle
+    narrator: Richard Deagle
     interviewer: Sarah Schulman
     interview_date: 2003-09-13
     copyright_year: 2004
     filename: 028 - Richard Deagle.pdf
   - interview_number: 29
-    interviewee: Michelangelo Signorile
+    narrator: Michelangelo Signorile
     interviewer: Sarah Schulman
     interview_date: 2003-09-20
     copyright_year: 2004
     filename: 029 - Michelangelo Signorile.pdf
   - interview_number: 30
-    interviewee: Mary Dorman
+    narrator: Mary Dorman
     interviewer: Sarah Schulman
     interview_date: 2003-10-17
     copyright_year: 2004
     filename: 030 - Mary Dorman.pdf
   - interview_number: 31
-    interviewee: David Z. Kirschenbaum
+    narrator: David Z. Kirschenbaum
     interviewer: Sarah Schulman
     interview_date: 2003-10-19
     copyright_year: 2004
     filename: 031 - David Z. Kirschenbaum.pdf
   - interview_number: 32
-    interviewee: Ron Goldberg
+    narrator: Ron Goldberg
     interviewer: Sarah Schulman
     interview_date: 2003-10-25
     copyright_year: 2004
     filename: 032 - Ron Goldberg.pdf
   - interview_number: 33
-    interviewee: Frank Jump
+    narrator: Frank Jump
     interviewer: Sarah Schulman
     interview_date: 2003-11-01
     copyright_year: 2004
     filename: 033 - Frank Jump.pdf
   - interview_number: 34
-    interviewee: Roma Baran
+    narrator: Roma Baran
     interviewer: Sarah Schulman
     interview_date: 2003-11-05
     copyright_year: 2004
     filename: 034 - Roma Baran.pdf
   - interview_number: 35
-    interviewee: Larry Kramer
+    narrator: Larry Kramer
     interviewer: Sarah Schulman
     interview_date: 2003-11-15
     copyright_year: 2004
     filename: 035 - Larry Kramer.pdf
   - interview_number: 36
-    interviewee: Joy Episalla
+    narrator: Joy Episalla
     interviewer: Sarah Schulman
     interview_date: 2003-12-06
     copyright_year: 2004
     filename: 036 - Joy Episalla.pdf
   - interview_number: 37
-    interviewee: Jamie Leo
+    narrator: Jamie Leo
     interviewer: Sarah Schulman
     interview_date: 2003-12-21
     copyright_year: 2004
     filename: 037 - Jamie Leo.pdf
   - interview_number: 38
-    interviewee: Ron Medley
+    narrator: Ron Medley
     interviewer: Sarah Schulman
     interview_date: 2003-12-28
     copyright_year: 2004
     filename: 038 - Ron Medley.pdf
   - interview_number: 39
-    interviewee: Karen Moulding
+    narrator: Karen Moulding
     interviewer: Sarah Schulman
     interview_date: 2004-01-16
     copyright_year: 2004
     filename: 039 - Karen Moulding.pdf
   - interview_number: 40
-    interviewee: Steve Quester
+    narrator: Steve Quester
     interviewer: Sarah Schulman
     interview_date: 2004-01-17
     copyright_year: 2004
     filename: 040 - Steve Quester.pdf
   - interview_number: 41
-    interviewee: Gregg Gonsalves
+    narrator: Gregg Gonsalves
     interviewer: Sarah Schulman
     interview_date: 2004-01-19
     copyright_year: 2004
     filename: 041 - Gregg Gonsalves.pdf
   - interview_number: 42
-    interviewee: Tom Kalin
+    narrator: Tom Kalin
     interviewer: Sarah Schulman
     interview_date: 2004-02-04
     copyright_year: 2004
     filename: 042 - Tom Kalin.pdf
   - interview_number: 43
-    interviewee: Maxine Wolfe
+    narrator: Maxine Wolfe
     interviewer: Jim Hubbard
     interview_date: 2004-02-19
     copyright_year: 2004
     filename: 043 - Maxine Wolfe.pdf
   - interview_number: 44
-    interviewee: Marlene McCarty
+    narrator: Marlene McCarty
     interviewer: Sarah Schulman
     interview_date: 2004-02-21
     copyright_year: 2004
     filename: 044 - Marlene McCarty.pdf
   - interview_number: 45
-    interviewee: Andrew Vélez
+    narrator: Andrew Vélez
     interviewer: Sarah Schulman
     interview_date: 2004-02-26
     copyright_year: 2004
     filename: 045 - Andrew Velez.pdf
   - interview_number: 46
-    interviewee: James Wagner
+    narrator: James Wagner
     interviewer: Sarah Schulman
     interview_date: 2004-02-28
     copyright_year: 2004
     filename: 046 - James Wagner.pdf
   - interview_number: 47
-    interviewee: Jim Eigo
+    narrator: Jim Eigo
     interviewer: Sarah Schulman
     interview_date: 2004-03-05
     copyright_year: 2004
     filename: 047 - Jim Eigo.pdf
   - interview_number: 48
-    interviewee: Amy Bauer
+    narrator: Amy Bauer
     interviewer: Sarah Schulman
     interview_date: 2004-03-07
     copyright_year: 2004
     filename: 048 - Amy Bauer.pdf
   - interview_number: 49
-    interviewee: Eric Sawyer
+    narrator: Eric Sawyer
     interviewer: Sarah Schulman
     interview_date: 2004-03-10
     copyright_year: 2004
     filename: 049 - Eric Sawyer.pdf
   - interview_number: 50
-    interviewee: Peter Cramer
+    narrator: Peter Cramer
     interviewer: Sarah Schulman
     interview_date: 2002-10-26
     copyright_year: 2004
     filename: 050 - Peter Cramer.pdf
   - interview_number: 51
-    interviewee: Elias Guerrero
+    narrator: Elias Guerrero
     interviewer: Sarah Schulman
     interview_date: 2004-03-17
     copyright_year: 2004
     filename: 051 - Elias Guerrero.pdf
   - interview_number: 52
-    interviewee: Kate Barnhart
+    narrator: Kate Barnhart
     interviewer: Sarah Schulman
     interview_date: 2004-03-21
     copyright_year: 2004
     filename: 052 - Kate Barnhart.pdf
   - interview_number: 53
-    interviewee: Dan Keith Williams
+    narrator: Dan Keith Williams
     interviewer: Jim Hubbard
     interview_date: 2004-03-26
     copyright_year: 2004
     filename: 053 - Dan Keith Williams.pdf
   - interview_number: 54
-    interviewee: Jay Blotcher
+    narrator: Jay Blotcher
     interviewer: Sarah Schulman
     interview_date: 2004-04-24
     copyright_year: 2004
     filename: 054 - Jay Blotcher.pdf
   - interview_number: 55
-    interviewee: Neil Broome
+    narrator: Neil Broome
     interviewer: Sarah Schulman
     interview_date: 2004-04-25
     copyright_year: 2004
     filename: 055 - Neil Broome.pdf
   - interview_number: 56
-    interviewee: Andrew Miller
+    narrator: Andrew Miller
     interviewer: Sarah Schulman
     interview_date: 2004-10-04
     copyright_year: 2005
     filename: 056 - Andrew Miller.pdf
   - interview_number: 57
-    interviewee: Jose Fidelino
+    narrator: Jose Fidelino
     interviewer: Sarah Schulman
     interview_date: 2004-10-13
     copyright_year: 2006
     filename: 057 - Jose Fidelino.pdf
   - interview_number: 58
-    interviewee: Sandy Katz
+    narrator: Sandy Katz
     interviewer: Sarah Schulman
     interview_date: 2004-10-16
     copyright_year: 2006
     filename: 058 - Sandy Katz.pdf
   - interview_number: 59
-    interviewee: MaxZine Weinstein
+    narrator: MaxZine Weinstein
     interviewer: Sarah Schulman
     interview_date: 2004-10-16
     copyright_year: 2006
     filename: 059 - MaxZine Weinstein.pdf
   - interview_number: 60
-    interviewee: Spree
+    narrator: Spree
     interviewer: Sarah Schulman
     interview_date: 2004-10-16
     copyright_year: 2005
     filename: 060 - SPREE.pdf
   - interview_number: 61
-    interviewee: Nettles (Yaron Schweizer)
+    narrator: Nettles (Yaron Schweizer)
     interviewer: Sarah Schulman
     interview_date: 2004-10-17
     copyright_year: 2006
     filename: 061 - Nettles (Yaron Schweizer).pdf
   - interview_number: 62
-    interviewee: Stephen Shapiro
+    narrator: Stephen Shapiro
     interviewer: "Sarah Schulman & Jim Hubbard"
     interview_date: 2004-10-23
     copyright_year: 2007
     filename: 062 - Stephen Shapiro.pdf
   - interview_number: 63
-    interviewee: Jim Lyons
+    narrator: Jim Lyons
     interviewer: Sarah Schulman
     interview_date: 2005-02-26
     copyright_year: 2007
     filename: 063 - Jim Lyons.pdf
   - interview_number: 64
-    interviewee: Vincent Gagliostro
+    narrator: Vincent Gagliostro
     interviewer: Sarah Schulman
     interview_date: 2005-07-08
     copyright_year: 2007
     filename: 064 - Vincent Gagliostro.pdf
   - interview_number: 65
-    interviewee: Bill Dobbs
+    narrator: Bill Dobbs
     interviewer: Sarah Schulman
     interview_date: 2006-11-21
     copyright_year: 2007
     filename: 065 - Bill Dobbs.pdf
   - interview_number: 66
-    interviewee: Jim Fouratt
+    narrator: Jim Fouratt
     interviewer: Sarah Schulman
     interview_date: 2006-11-28
     copyright_year: 2007
     filename: 066 - Jim Fouratt.pdf
   - interview_number: 67
-    interviewee: Peter Staley
+    narrator: Peter Staley
     interviewer: Sarah Schulman
     interview_date: 2006-12-09
     copyright_year: 2007
     filename: 067 - Peter Staley.pdf
   - interview_number: 68
-    interviewee: George Carter
+    narrator: George Carter
     interviewer: Sarah Schulman
     interview_date: 2007-04-16
     copyright_year: 2008
     filename: 068 - George Carter.pdf
   - interview_number: 69
-    interviewee: Heidi Dorow
+    narrator: Heidi Dorow
     interviewer: Sarah Schulman
     interview_date: 2007-04-17
     copyright_year: 2008
     filename: 069 - Heidi Dorow.pdf
   - interview_number: 70
-    interviewee: Marion Banzhaf
+    narrator: Marion Banzhaf
     interviewer: Sarah Schulman
     interview_date: 2007-04-18
     copyright_year: 2007
     filename: 070 - Marion Banzhaf.pdf
   - interview_number: 71
-    interviewee: Catherine Gund
+    narrator: Catherine Gund
     interviewer: Sarah Schulman
     interview_date: 2007-04-20
     copyright_year: 2008
     filename: 071 - Catherine Gund.pdf
   - interview_number: 72
-    interviewee: Richard Elovich
+    narrator: Richard Elovich
     interviewer: Sarah Schulman
     interview_date: 2007-05-14
     copyright_year: 2008
     filename: 072 - Richard Elovich.pdf
   - interview_number: 73
-    interviewee: David Barr
+    narrator: David Barr
     interviewer: Sarah Schulman
     interview_date: 2007-05-15
     copyright_year: 2008
     filename: 073 - David Barr.pdf
   - interview_number: 74
-    interviewee: Douglas Crimp
+    narrator: Douglas Crimp
     interviewer: Sarah Schulman
     interview_date: 2007-05-16
     copyright_year: 2008
     filename: 074 - Douglas Crimp.pdf
   - interview_number: 75
-    interviewee: Gerri Wells
+    narrator: Gerri Wells
     interviewer: Sarah Schulman
     interview_date: 2007-05-24
     copyright_year: 2008
     filename: 075 - Gerri Wells.pdf
   - interview_number: 76
-    interviewee: Terry McGovern
+    narrator: Terry McGovern
     interviewer: Sarah Schulman
     interview_date: 2007-05-25
     copyright_year: 2008
     filename: 076 - Terry McGovern.pdf
   - interview_number: 77
-    interviewee: Mark Milano
+    narrator: Mark Milano
     interviewer: Sarah Schulman
     interview_date: 2007-05-26
     copyright_year: 2008
     filename: 077 - Mark Milano.pdf
   - interview_number: 78
-    interviewee: Ken Bing
+    narrator: Ken Bing
     interviewer: Sarah Schulman
     interview_date: 2007-05-30
     copyright_year: 2008
     filename: 078 - Ken Bing.pdf
   - interview_number: 79
-    interviewee: Bob Huff
+    narrator: Bob Huff
     interviewer: Sarah Schulman
     interview_date: 2007-05-31
     copyright_year: 2008
     filename: 079 - Bob Huff.pdf
   - interview_number: 80
-    interviewee: Garance Franke-Ruta
+    narrator: Garance Franke-Ruta
     interviewer: Sarah Schulman
     interview_date: 2007-06-06
     copyright_year: 2008
     filename: 080 - Garance Franke-Ruta.pdf
   - interview_number: 81
-    interviewee: Matt Ebert
+    narrator: Matt Ebert
     interviewer: Sarah Schulman
     interview_date: 2007-07-13
     copyright_year: 2008
     filename: 081 - Matt Ebert.pdf
   - interview_number: 82
-    interviewee: David Robinson
+    narrator: David Robinson
     interviewer: Sarah Schulman
     interview_date: 2007-07-16
     copyright_year: 2008
     filename: 082 - David Robinson.pdf
   - interview_number: 83
-    interviewee: Michael Perelman
+    narrator: Michael Perelman
     interviewer: Sarah Schulman
     interview_date: 2007-07-18
     copyright_year: 2008
     filename: 083 - Michael Perelman.pdf
   - interview_number: 84
-    interviewee: Patricia Navarro
+    narrator: Patricia Navarro
     interviewer: Sarah Schulman
     interview_date: 2007-07-20
     copyright_year: 2008
     filename: 084 - Patricia Navarro.pdf
   - interview_number: 85
-    interviewee: BC Craig
+    narrator: BC Craig
     interviewer: Sarah Schulman
     interview_date: 2008-06-23
     copyright_year: 2010
     filename: 085 - BC Craig.pdf
   - interview_number: 86
-    interviewee: Robyn Hutt
+    narrator: Robyn Hutt
     interviewer: Sarah Schulman
     interview_date: 2008-06-25
     copyright_year: 2010
     filename: 086 - Robyn Hutt.pdf
   - interview_number: 87
-    interviewee: Jill Harris
+    narrator: Jill Harris
     interviewer: Sarah Schulman
     interview_date: 2008-06-27
     copyright_year: 2010
     filename: 087 - Jill Harris.pdf
   - interview_number: 88
-    interviewee: Rebecca Cole
+    narrator: Rebecca Cole
     interviewer: Sarah Schulman
     interview_date: 2008-06-30
     copyright_year: 2010
     filename: 088 - Rebecca Cole.pdf
   - interview_number: 99
-    interviewee: Betty Williams
+    narrator: Betty Williams
     interviewer: Sarah Schulman
     interview_date: 2008-08-08
     copyright_year: null
     filename: 089 - Donald Grove.pdf
     note: "Filename says 'Donald Grove' but the PDF's title page and running header both say 'Betty Williams', Interview Number 099 (same number as 099 - Betty Williams.pdf, a different file, 51 pages each). No Donald Grove interview appears to exist in this directory. interview_number and interviewee below are left as extracted (from the PDF, i.e. Betty Williams / 099) -- do not seed this file as interview 089 without resolving the source discrepancy first."
   - interview_number: 90
-    interviewee: Herb Spiers
+    narrator: Herb Spiers
     interviewer: Sarah Schulman
     interview_date: 2008-07-02
     copyright_year: 2010
     filename: 090 - Herb Spiers.pdf
   - interview_number: 91
-    interviewee: Lola Flash
+    narrator: Lola Flash
     interviewer: Sarah Schulman
     interview_date: 2008-07-08
     copyright_year: 2010
     filename: 091 - Lola Flash.pdf
   - interview_number: 92
-    interviewee: Sharon Tramutola
+    narrator: Sharon Tramutola
     interviewer: Sarah Schulman
     interview_date: 2008-07-08
     copyright_year: 2004
     filename: 092 - Sharon Tramutola.pdf
   - interview_number: 93
-    interviewee: Risa Denenberg
+    narrator: Risa Denenberg
     interviewer: Sarah Schulman
     interview_date: 2008-07-11
     copyright_year: 2010
     filename: 093 - Risa Denenberg.pdf
   - interview_number: 94
-    interviewee: Karen Ramspacher
+    narrator: Karen Ramspacher
     interviewer: Sarah Schulman
     interview_date: 2008-07-13
     copyright_year: 2010
     filename: 094 - Karen Ramspacher.pdf
   - interview_number: 95
-    interviewee: Sandra Elgear
+    narrator: Sandra Elgear
     interviewer: Sarah Schulman
     interview_date: 2008-07-22
     copyright_year: 2010
     filename: 095 - Sandra Elgear.pdf
   - interview_number: 96
-    interviewee: Deborah Gavito
+    narrator: Deborah Gavito
     interviewer: Sarah Schulman
     interview_date: 2008-07-24
     copyright_year: 2015
     filename: 096 - Debbie Gavito.pdf
   - interview_number: 97
-    interviewee: Victor Mendolia
+    narrator: Victor Mendolia
     interviewer: Sarah Schulman
     interview_date: 2008-08-15
     copyright_year: 2010
     filename: 097 - Victor Mendolia.pdf
   - interview_number: 98
-    interviewee: Loring McAlpin
+    narrator: Loring McAlpin
     interviewer: Sarah Schulman
     interview_date: 2008-08-18
     copyright_year: 2010
     filename: 098 - Loring McAlpin.pdf
   - interview_number: 99
-    interviewee: Betty Williams
+    narrator: Betty Williams
     interviewer: Sarah Schulman
     interview_date: 2008-08-23
     copyright_year: 2010
     filename: 099 - Betty Williams.pdf
   - interview_number: 100
-    interviewee: Gonzalo Aburto
+    narrator: Gonzalo Aburto
     interviewer: Sarah Schulman
     interview_date: 2008-08-26
     copyright_year: 2010
     filename: 100 - Gonzalo Aburto.pdf
   - interview_number: 101
-    interviewee: Adam Rolston
+    narrator: Adam Rolston
     interviewer: Sarah Schulman
     interview_date: 2008-08-27
     copyright_year: 2010
     filename: 101 - Adam Rollston.pdf
   - interview_number: 102
-    interviewee: Brian Zabcik
+    narrator: Brian Zabcik
     interviewer: Sarah Schulman
     interview_date: 2008-09-08
     copyright_year: 2010
     filename: 102 - Brian Zabcik.pdf
   - interview_number: 103
-    interviewee: Jason Heffner
+    narrator: Jason Heffner
     interviewer: Sarah Schulman
     interview_date: 2008-10-21
     copyright_year: 2010
     filename: 103 - Jason Heffner.pdf
   - interview_number: 104
-    interviewee: Jeffrey Fennelly
+    narrator: Jeffrey Fennelly
     interviewer: Sarah Schulman
     interview_date: 2010-01-04
     copyright_year: 2013
     filename: 104 - Jeffrey Fennelly.pdf
   - interview_number: 105
-    interviewee: Charlie Franchino
+    narrator: Charlie Franchino
     interviewer: Sarah Schulman
     interview_date: 2010-01-11
     copyright_year: 2013
     filename: 105 - Charlie Franchino.pdf
   - interview_number: 106
-    interviewee: Zoe Leonard
+    narrator: Zoe Leonard
     interviewer: Sarah Schulman
     interview_date: 2010-01-13
     copyright_year: 2013
     filename: 106 - Zoe Leonard.pdf
   - interview_number: 107
-    interviewee: Charles King
+    narrator: Charles King
     interviewer: Sarah Schulman
     interview_date: 2010-01-20
     copyright_year: 2013
     filename: 107 - Charles King.pdf
   - interview_number: 108
-    interviewee: Avram Finkelstein
+    narrator: Avram Finkelstein
     interviewer: Sarah Schulman
     interview_date: 2010-01-23
     copyright_year: 2013
     filename: 108 - Avram Finkelstein.pdf
   - interview_number: 109
-    interviewee: Anna Blume
+    narrator: Anna Blume
     interviewer: Sarah Schulman
     interview_date: 2010-01-25
     copyright_year: 2011
     filename: 109 - Anna Blume.pdf
   - interview_number: 110
-    interviewee: Chris Cochrane
+    narrator: Chris Cochrane
     interviewer: Sarah Schulman
     interview_date: 2010-01-27
     copyright_year: 2013
     filename: 110 - Chris Cochrane.pdf
   - interview_number: 111
-    interviewee: Daniel Wolfe
+    narrator: Daniel Wolfe
     interviewer: Sarah Schulman
     interview_date: 2010-02-27
     copyright_year: 2013
     filename: 111 - Daniel Wolfe.pdf
   - interview_number: 112
-    interviewee: Bill Bahlman
+    narrator: Bill Bahlman
     interviewer: Sarah Schulman
     interview_date: 2010-03-10
     copyright_year: 2013
     filename: 112 - Bill Bahlman.pdf
   - interview_number: 113
-    interviewee: Dale Peck
+    narrator: Dale Peck
     interviewer: Sarah Schulman
     interview_date: 2010-03-17
     copyright_year: 2013
     filename: 113 - Dale Peck.pdf
   - interview_number: 114
-    interviewee: Susan C. Brown
+    narrator: Susan C. Brown
     interviewer: Sarah Schulman
     interview_date: 2010-03-24
     copyright_year: 2013
     filename: 114 - Susan Brown.pdf
   - interview_number: 115
-    interviewee: Timothy Lunceford
+    narrator: Timothy Lunceford
     interviewer: Sarah Schulman
     interview_date: 2010-04-24
     copyright_year: 2013
     filename: 115 - Timothey Lunceford.pdf
   - interview_number: 116
-    interviewee: Brad Taylor
+    narrator: Brad Taylor
     interviewer: Sarah Schulman
     interview_date: 2010-04-29
     copyright_year: 2013
     filename: 116 - Brad Taylor.pdf
   - interview_number: 117
-    interviewee: Alexis Danzig
+    narrator: Alexis Danzig
     interviewer: Sarah Schulman
     interview_date: 2010-05-01
     copyright_year: 2013
     filename: 117 - Alexis Danzig.pdf
   - interview_number: 118
-    interviewee: Steven Keith
+    narrator: Steven Keith
     interviewer: Sarah Schulman
     interview_date: 2010-06-22
     copyright_year: 2013
     filename: 118 - Steven Keith.pdf
   - interview_number: 119
-    interviewee: Mary Cotter
+    narrator: Mary Cotter
     interviewer: Sarah Schulman
     interview_date: 2010-06-23
     copyright_year: 2013
     filename: 119 - Mary Cotter.pdf
   - interview_number: 120
-    interviewee: John Weir
+    narrator: John Weir
     interviewer: Sarah Schulman
     interview_date: 2010-06-24
     copyright_year: 2013
     filename: 120 - John Weir.pdf
   - interview_number: 121
-    interviewee: Donna Binder
+    narrator: Donna Binder
     interviewer: Sarah Schulman
     interview_date: 2010-06-25
     copyright_year: 2013
     filename: 121 - Donna Binder.pdf
   - interview_number: 122
-    interviewee: Kim Christenson
+    narrator: Kim Christenson
     interviewer: Sarah Schulman
     interview_date: 2010-06-26
     copyright_year: 2013
     filename: 122 - Kim Christenson.pdf
   - interview_number: 123
-    interviewee: Elizabeth Meixell
+    narrator: Elizabeth Meixell
     interviewer: Sarah Schulman
     interview_date: 2010-09-30
     copyright_year: 2013
     filename: 123 - Elizabeth Meixell.pdf
   - interview_number: 124
-    interviewee: George Plagianos
+    narrator: George Plagianos
     interviewer: Sarah Schulman
     interview_date: 2010-10-07
     copyright_year: 2013
     filename: 124 - George Plagianos.pdf
   - interview_number: 125
-    interviewee: Steven Cordova
+    narrator: Steven Cordova
     interviewer: Sarah Schulman
     interview_date: 2010-10-22
     copyright_year: 2013
     filename: 125 - Steven Cordoba.pdf
   - interview_number: 126
-    interviewee: Joe Ferrari
+    narrator: Joe Ferrari
     interviewer: Sarah Schulman
     interview_date: 2010-10-23
     copyright_year: 2013
     filename: 126 - Joe Ferrari.pdf
   - interview_number: 127
-    interviewee: Emily Gordon
+    narrator: Emily Gordon
     interviewer: Sarah Schulman
     interview_date: 2010-11-05
     copyright_year: 2013
     filename: 127 - Emily Gordon.pdf
   - interview_number: 128
-    interviewee: Debra Levine
+    narrator: Debra Levine
     interviewer: Sarah Schulman
     interview_date: 2010-12-21
     copyright_year: 2013
     filename: 128 - Debra Levine.pdf
   - interview_number: 129
-    interviewee: Monica Pearl
+    narrator: Monica Pearl
     interviewer: Sarah Schulman
     interview_date: 2011-04-01
     copyright_year: 2013
     filename: 129 - Monica Pearl.pdf
   - interview_number: 130
-    interviewee: John Voelcker
+    narrator: John Voelcker
     interviewer: Sarah Schulman
     interview_date: 2012-05-30
     copyright_year: 2013
     filename: 130 - John Voelcker.pdf
   - interview_number: 131
-    interviewee: Jon Winkleman
+    narrator: Jon Winkleman
     interviewer: Sarah Schulman
     interview_date: 2012-05-31
     copyright_year: 2013
     filename: 131 - Jon Winkleman.pdf
   - interview_number: 132
-    interviewee: Scott Wald
+    narrator: Scott Wald
     interviewer: Sarah Schulman
     interview_date: 2012-06-01
     copyright_year: 2013
     filename: 132 - Scott Wald.pdf
   - interview_number: 133
-    interviewee: Hunter Reynolds
+    narrator: Hunter Reynolds
     interviewer: Sarah Schulman
     interview_date: 2012-06-02
     copyright_year: 2014
     filename: 133 - Hunter Reynolds.pdf
   - interview_number: 134
-    interviewee: Blair Fell
+    narrator: Blair Fell
     interviewer: Sarah Schulman
     interview_date: 2012-06-03
     copyright_year: 2014
     filename: 134 - Blair Fell.pdf
   - interview_number: 135
-    interviewee: Charles Hovland
+    narrator: Charles Hovland
     interviewer: Sarah Schulman
     interview_date: 2012-06-05
     copyright_year: 2014
     filename: 135 - Charles Hovland.pdf
   - interview_number: 136
-    interviewee: Dean Lance
+    narrator: Dean Lance
     interviewer: Sarah Schulman
     interview_date: 2012-06-07
     copyright_year: 2014
     filename: 136 - Dean Lance.pdf
   - interview_number: 137
-    interviewee: Lee Raines
+    narrator: Lee Raines
     interviewer: Sarah Schulman
     interview_date: 2012-06-08
     copyright_year: 2013
     filename: 137 - Lee Raines.pdf
   - interview_number: 138
-    interviewee: Joan Gibbs
+    narrator: Joan Gibbs
     interviewer: Sarah Schulman
     interview_date: 2012-07-21
     copyright_year: 2014
     filename: 138 - Joan Gibbs.pdf
   - interview_number: 139
-    interviewee: Stephen Spinella
+    narrator: Stephen Spinella
     interviewer: Sarah Schulman
     interview_date: 2012-07-18
     copyright_year: 2014
     filename: 139 - Stephen Spinella.pdf
   - interview_number: 140
-    interviewee: Jeff Griglak
+    narrator: Jeff Griglak
     interviewer: Sarah Schulman
     interview_date: 2012-07-19
     copyright_year: 2014
     filename: 140 - Jeff Griglak.pdf
   - interview_number: 141
-    interviewee: Illith Rosenblum
+    narrator: Illith Rosenblum
     interviewer: Sarah Schulman
     interview_date: 2012-07-20
     copyright_year: 2014
     filename: 141 - Illith Rosenblum.pdf
   - interview_number: 142
-    interviewee: Kevin Robert Frost
+    narrator: Kevin Robert Frost
     interviewer: Sarah Schulman
     interview_date: 2012-08-23
     copyright_year: 2014
     filename: 142 - Kevin Robert Frost.pdf
   - interview_number: 143
-    interviewee: Ira Sachs
+    narrator: Ira Sachs
     interviewer: Sarah Schulman
     interview_date: 2012-08-24
     copyright_year: 2014
     filename: 143 - Ira Sachs.pdf
   - interview_number: 144
-    interviewee: Eugene Fedorko
+    narrator: Eugene Fedorko
     interviewer: Sarah Schulman
     interview_date: 2012-08-25
     copyright_year: 2014
     filename: 144 - Eugene Fedorko.pdf
   - interview_number: 145
-    interviewee: David Corkery
+    narrator: David Corkery
     interviewer: Sarah Schulman
     interview_date: 2012-09-04
     copyright_year: 2014
     filename: 145 - David Corkery.pdf
   - interview_number: 146
-    interviewee: Esther Kaplan
+    narrator: Esther Kaplan
     interviewer: Sarah Schulman
     interview_date: 2012-09-09
     copyright_year: 2014
     filename: 146 - Esther Kaplan.pdf
   - interview_number: 147
-    interviewee: Richard Burns
+    narrator: Richard Burns
     interviewer: Sarah Schulman
     interview_date: 2012-09-11
     copyright_year: 2014
     filename: 147 - Richard Burns.pdf
   - interview_number: 148
-    interviewee: "Tony Arena & Ron Grunewald"
+    narrator: "Tony Arena & Ron Grunewald"
     interviewer: Sarah Schulman
     interview_date: 2012-09-22
     copyright_year: 2014
     filename: "148 - Tony Arena & Ron Grunewald.pdf"
   - interview_number: 149
-    interviewee: Tracy Morgan
+    narrator: Tracy Morgan
     interviewer: Sarah Schulman
     interview_date: 2012-10-12
     copyright_year: 2014
     filename: 149 - Tracy Morgan.pdf
   - interview_number: 150
-    interviewee: Brent Nicholson Earle and Nathaniel Siegel
+    narrator: Brent Nicholson Earle and Nathaniel Siegel
     interviewer: Sarah Schulman
     interview_date: 2012-12-11
     copyright_year: 2014
     filename: "150 - Brent Nicholson Earle & Nathaniel Siegel.pdf"
   - interview_number: 151
-    interviewee: John Riley
+    narrator: John Riley
     interviewer: Sarah Schulman
     interview_date: 2013-01-02
     copyright_year: 2014
     filename: 151 - John Riley.pdf
   - interview_number: 152
-    interviewee: Ira Manhoff
+    narrator: Ira Manhoff
     interviewer: Sarah Schulman
     interview_date: 2013-01-04
     copyright_year: 2014
     filename: 152 - Ira Manhoff.pdf
   - interview_number: 153
-    interviewee: Andrea Benzacar
+    narrator: Andrea Benzacar
     interviewer: Sarah Schulman
     interview_date: 2013-01-05
     copyright_year: 2014
     filename: 153 - Andrea Benzacar.pdf
   - interview_number: 154
-    interviewee: Polly Thistlethwaite
+    narrator: Polly Thistlethwaite
     interviewer: Sarah Schulman
     interview_date: 2013-01-06
     copyright_year: 2014
     filename: 154 - Polly Thistlethwaite.pdf
   - interview_number: 155
-    interviewee: Linda Meredith
+    narrator: Linda Meredith
     interviewer: Sarah Schulman
     interview_date: 2013-03-10
     copyright_year: 2014
     filename: 155 - Linda Meredith.pdf
   - interview_number: 156
-    interviewee: Scott Robbe
+    narrator: Scott Robbe
     interviewer: Sarah Schulman
     interview_date: 2013-12-05
     copyright_year: 2014
     filename: 156 - Scott Robbe.pdf
   - interview_number: 157
-    interviewee: Jason Simon
+    narrator: Jason Simon
     interviewer: Sarah Schulman
     interview_date: 2013-12-08
     copyright_year: 2014
     filename: 157 - Jason Simon.pdf
   - interview_number: 158
-    interviewee: David Gerstner
+    narrator: David Gerstner
     interviewer: Sarah Schulman
     interview_date: 2013-12-19
     copyright_year: 2014
     filename: 158 - David Gerstner.pdf
   - interview_number: 159
-    interviewee: Cynthia Chris
+    narrator: Cynthia Chris
     interviewer: Sarah Schulman
     interview_date: 2014-01-03
     copyright_year: 2014
     filename: 159 - Cynthia Chris.pdf
   - interview_number: 160
-    interviewee: Charles Stimson
+    narrator: Charles Stimson
     interviewer: Sarah Schulman
     interview_date: 2014-01-05
     copyright_year: 2014
     filename: 160 - Charles Stimson.pdf
   - interview_number: 161
-    interviewee: Blane Charles
+    narrator: Blane Charles
     interviewer: Sarah Schulman
     interview_date: 2014-01-07
     copyright_year: 2014
     filename: 161 - Blane Charles.pdf
   - interview_number: 162
-    interviewee: Nanette Kazaoka
+    narrator: Nanette Kazaoka
     interviewer: Sarah Schulman
     interview_date: 2014-01-15
     copyright_year: 2014
     filename: 162 - Nanette Kazaoka.pdf
   - interview_number: 163
-    interviewee: Lori Cohen
+    narrator: Lori Cohen
     interviewer: Sarah Schulman
     interview_date: 2014-01-23
     copyright_year: 2014
     filename: 163 - Lori Cohen.pdf
   - interview_number: 164
-    interviewee: Eric Rhein
+    narrator: Eric Rhein
     interviewer: Sarah Schulman
     interview_date: 2014-01-25
     copyright_year: 2014
     filename: 164 - Eric Rhein.pdf
   - interview_number: 165
-    interviewee: Garry Kleinman
+    narrator: Garry Kleinman
     interviewer: Sarah Schulman
     interview_date: 2014-03-03
     copyright_year: 2014
     filename: 165 - Garry Kleinman.pdf
   - interview_number: 166
-    interviewee: César Carrasco
+    narrator: César Carrasco
     interviewer: Sarah Schulman
     interview_date: 2014-03-09
     copyright_year: 2014
     filename: 166 - Cesar Carrasco.pdf
   - interview_number: 167
-    interviewee: Drew Hopkins
+    narrator: Drew Hopkins
     interviewer: Sarah Schulman
     interview_date: 2014-03-11
     copyright_year: 2014
     filename: 167 - Drew Hopkins.pdf
   - interview_number: 168
-    interviewee: Sam Avrett
+    narrator: Sam Avrett
     interviewer: Sarah Schulman
     interview_date: 2014-03-12
     copyright_year: 2014
     filename: 168 - Sam Avrett.pdf
   - interview_number: 169
-    interviewee: Mark Aurigemma
+    narrator: Mark Aurigemma
     interviewer: Sarah Schulman
     interview_date: 2014-09-11
     copyright_year: 2015
     filename: 169 - Mark Aurigemma.pdf
   - interview_number: 170
-    interviewee: Rebecca Smith
+    narrator: Rebecca Smith
     interviewer: Sarah Schulman
     interview_date: 2014-09-18
     copyright_year: 2015
     filename: 170 - Rebecca Smith.pdf
   - interview_number: 171
-    interviewee: Sean Strub
+    narrator: Sean Strub
     interviewer: Sarah Schulman
     interview_date: 2014-09-30
     copyright_year: 2015
     filename: 171 - Sean Strub.pdf
   - interview_number: 172
-    interviewee: Richard Jackman
+    narrator: Richard Jackman
     interviewer: Sarah Schulman
     interview_date: 2014-10-15
     copyright_year: 2015
     filename: 172 - Richard Jackman.pdf
   - interview_number: 173
-    interviewee: Rollerena
+    narrator: Rollerena
     interviewer: Sarah Schulman
     interview_date: 2015-02-08
     copyright_year: 2015
     filename: 173 - Rollerena.pdf
   - interview_number: 174
-    interviewee: Paul O’Dwyer
+    narrator: Paul O’Dwyer
     interviewer: Sarah Schulman
     interview_date: 2015-02-09
     copyright_year: 2015
     filename: "174 - Paul O'Dwyer.pdf"
   - interview_number: 175
-    interviewee: Margaret McCarthy
+    narrator: Margaret McCarthy
     interviewer: Sarah Schulman
     interview_date: 2015-02-19
     copyright_year: 2015
     filename: 175 - Margaret McCarthy.pdf
   - interview_number: 176
-    interviewee: Tom Keane
+    narrator: Tom Keane
     interviewer: Sarah Schulman
     interview_date: 2015-02-24
     copyright_year: 2015
     filename: 176 - Thomas Keane.pdf
   - interview_number: 177
-    interviewee: Christine Vachon
+    narrator: Christine Vachon
     interviewer: Sarah Schulman
     interview_date: 2015-02-26
     copyright_year: 2015
     filename: 177 - Christine Vachon.pdf
   - interview_number: 178
-    interviewee: Allan Clear
+    narrator: Allan Clear
     interviewer: Sarah Schulman
     interview_date: 2015-03-01
     copyright_year: 2015
     filename: 178 - Allan Clear.pdf
   - interview_number: 179
-    interviewee: Aner Candelario
+    narrator: Aner Candelario
     interviewer: Sarah Schulman
     interview_date: 2015-03-31
     copyright_year: 2015
     filename: 179 - Aner Candelario.pdf
   - interview_number: 180
-    interviewee: Gabriel Rotello
+    narrator: Gabriel Rotello
     interviewer: Sarah Schulman
     interview_date: 2015-04-06
     copyright_year: 2015
     filename: 180 - Gabriel Rotello.pdf
   - interview_number: 181
-    interviewee: Dolly Meieran
+    narrator: Dolly Meieran
     interviewer: Sarah Schulman
     interview_date: 2015-04-21
     copyright_year: 2015
     filename: 181- Dolly Meieran.pdf
   - interview_number: 182
-    interviewee: Chip Duckett
+    narrator: Chip Duckett
     interviewer: Sarah Schulman
     interview_date: 2015-04-26
     copyright_year: 2015
     filename: 182 - Chip Duckett.pdf
   - interview_number: 183
-    interviewee: Benjamin Heim Shepard
+    narrator: Benjamin Heim Shepard
     interviewer: Sarah Schulman
     interview_date: 2015-04-23
     copyright_year: 2015
     filename: 183 - Benjamin Heim Shepard.pdf
   - interview_number: 184
-    interviewee: Samuel Lurie
+    narrator: Samuel Lurie
     interviewer: Sarah Schulman
     interview_date: 2015-05-03
     copyright_year: 2015
     filename: 184 - Samuel Lurie.pdf
   - interview_number: 185
-    interviewee: Duncan Osborne
+    narrator: Duncan Osborne
     interviewer: Sarah Schulman
     interview_date: 2015-05-05
     copyright_year: 2015
     filename: 185 - Duncan Osborne.pdf
   - interview_number: 186
-    interviewee: Alan Klein
+    narrator: Alan Klein
     interviewer: Sarah Schulman
     interview_date: 2015-05-07
     copyright_year: 2015
     filename: 186 - Alan Klein.pdf
   - interview_number: 187
-    interviewee: Joseph Sonnabend
+    narrator: Joseph Sonnabend
     interviewer: Sarah Schulman
     interview_date: 2015-11-12
     copyright_year: 2016
     filename: 187 - Joe Sonnabend.pdf
   - interview_number: 188
-    interviewee: Kathy Ottersten
+    narrator: Kathy Ottersten
     interviewer: Sarah Schulman
     interview_date: 2017-12-28
     copyright_year: 2018

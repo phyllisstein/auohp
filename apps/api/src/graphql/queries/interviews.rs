@@ -18,15 +18,15 @@ impl Interview {
         &self.uid
     }
 
-    async fn interviewee(&self, ctx: &Context<'_>) -> async_graphql::Result<Person> {
+    async fn narrator(&self, ctx: &Context<'_>) -> async_graphql::Result<Person> {
         let db = ctx.data::<Db>()?;
 
         let mut stream = db
             .execute(
                 query(
                     r#"
-                        MATCH (interview:Interview {uid: $uid})-[:INTERVIEWS]->(interviewee:Person)
-                        RETURN interviewee
+                        MATCH (interview:Interview {uid: $uid})-[:INTERVIEWS]->(narrator:Person)
+                        RETURN narrator
                     "#,
                 )
                 .param("uid", self.uid.clone()),
@@ -34,10 +34,12 @@ impl Interview {
             .await?;
 
         if let Some(row) = stream.next().await? {
-            let interviewee = row.get::<Person>("interviewee")?;
-            Ok(interviewee)
+            let narrator = row.get::<Person>("narrator")?;
+            Ok(narrator)
         } else {
-            Err(async_graphql::Error::new("could not find interviewee"))
+            Err(async_graphql::Error::new(
+                "could not find narrator for interview",
+            ))
         }
     }
 

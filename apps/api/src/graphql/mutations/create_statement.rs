@@ -42,10 +42,10 @@ pub async fn create_statement(
             query(
                 r#"
                 MATCH (interview:Interview {uid: $interviewUid})-[:HAS_TRANSCRIPT]->(transcript:Transcript)
-                MATCH (interview)-[:INTERVIEWS]->(interviewee:Person)
+                MATCH (interview)-[:INTERVIEWS]->(narrator:Person)
                 CREATE (statement:Statement $statementParams)
                 MERGE (statement)<-[span:CONTAINS]-(transcript)
-                MERGE (statement)<-[:SAYS]-(interviewee)
+                MERGE (statement)<-[:SAYS]-(narrator)
                 SET span = $spanParams,
                     statement.createdAt = datetime(),
                     statement.updatedAt = datetime()

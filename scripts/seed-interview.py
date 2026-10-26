@@ -28,7 +28,7 @@ mutation SeedInterview($input: SeedInterviewInput!) {
         embeddingsQueued
         interview {
             date
-            interviewee {
+            narrator {
                 name
                 uid
             }
@@ -43,7 +43,7 @@ mutation SeedInterview($input: SeedInterviewInput!) {
 @dataclass
 class Interview:
     interview_number: int
-    interviewee: str
+    narrator: str
     interviewer: str
     interview_date: dt.date
     copyright_year: str
@@ -68,7 +68,7 @@ def match_interview(interview_fname: str, interview_data) -> Interview | None:
     if most_similar_interview and most_similar_interview[1] >= 0.5:
         return Interview(
             interview_number=most_similar_interview[0].get("interview_number"),
-            interviewee=most_similar_interview[0].get("interviewee"),
+            narrator=most_similar_interview[0].get("narrator"),
             interviewer=most_similar_interview[0].get("interviewer"),
             interview_date=most_similar_interview[0].get("interview_date"),
             copyright_year=most_similar_interview[0].get("copyright_year"),
@@ -80,7 +80,7 @@ def match_interview(interview_fname: str, interview_data) -> Interview | None:
 def match_vimeo_video(interview: Interview, vimeo_data) -> VimeoVideo | None:
     videos = vimeo_data.get("videos", [])
     sm = SequenceMatcher()
-    sm.set_seq2(f"{interview.interview_number} {interview.interviewee}")
+    sm.set_seq2(f"{interview.interview_number} {interview.narrator}")
     ratios = [(video, sm.set_seq1(video.get("name")) or sm.ratio()) for video in videos]
     ratios = sorted(ratios, key=lambda x: x[1], reverse=True)
     most_similar_video = ratios[0] if ratios else None
@@ -98,7 +98,7 @@ def get_seed_query(interview: Interview, vimeo_video: VimeoVideo | None, transcr
     input_data = {
         "input": {
             "number": interview.interview_number,
-            "interviewee": interview.interviewee,
+            "narrator": interview.narrator,
             "date": interview.interview_date.isoformat(),
             "segments": json.dumps(transcription_segments),
         },
