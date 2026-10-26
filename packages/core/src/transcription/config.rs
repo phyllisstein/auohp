@@ -152,19 +152,19 @@ impl Default for DecodeConfig {
 #[serde(default)]
 pub struct DiarizeConfig {
     pub enabled: bool,
-    /// Caps the number of distinct speaker clusters. AUOHP interviews are
-    /// near-universally a two-person Q&A (interviewer + interviewee); this
-    /// mirrors a deliberate constraint from the last time diarization ran
-    /// (`4330866`, "Cap diarized speakers at 2"), kept here as a documented
-    /// default rather than hard-coded into the clustering algorithm.
-    pub max_speakers: usize,
+    /// Cosine distance below which two speaker clusters merge (complete
+    /// linkage). Lower splits more readily; a wrong split is visible in the
+    /// transcript and cheap to fix, a wrong merge is not, so err low. 0.7 is
+    /// pyannote's tuned centroid-linkage value, stricter under complete
+    /// linkage; not yet calibrated against AUOHP tapes.
+    pub merge_threshold: f64,
 }
 
 impl Default for DiarizeConfig {
     fn default() -> Self {
         Self {
             enabled: true,
-            max_speakers: 4,
+            merge_threshold: 0.7,
         }
     }
 }
@@ -219,9 +219,9 @@ mod tests {
 
     #[test]
     fn transcription_config_from_str() {
-        let json = r#"{"diarize": {"max_speakers": 4}}"#;
+        let json = r#"{"diarize": {"merge_threshold": 0.5}}"#;
         let cfg = TranscriptionConfig::from_str(json).unwrap();
-        assert_eq!(cfg.diarize.max_speakers, 4);
+        assert_eq!(cfg.diarize.merge_threshold, 0.5);
         assert!(cfg.diarize.enabled);
         assert_eq!(cfg.audio.resample_chunk, 4096);
     }

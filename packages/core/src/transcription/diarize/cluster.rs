@@ -1,15 +1,20 @@
-use std::collections::HashMap;
-use kodama::{linkage, Method};
+use kodama::{Method, linkage};
 use petgraph::unionfind::UnionFind;
 use simsimd::SpatialSimilarity;
+use std::collections::HashMap;
 
 use super::SegmentEmbedding;
 
 /// Cluster speaker embeddings using hierarchical agglomerative clustering.
 ///
-/// Returns a Vec of speaker IDs (0-indexed), one per input segment, with at
-/// most `max_speakers` distinct IDs.
-pub fn cluster_embeddings(segment_embeddings: &[SegmentEmbedding], max_speakers: usize) -> Vec<usize> {
+/// Returns a Vec of speaker IDs (0-indexed), one per input segment. Clusters
+/// merge only while their complete-linkage cosine distance is below
+/// `merge_threshold`, so the speaker count falls out of the audio rather than
+/// being fixed in advance.
+pub fn cluster_embeddings(
+    segment_embeddings: &[SegmentEmbedding],
+    merge_threshold: f64,
+) -> Vec<usize> {
     let n = segment_embeddings.len();
     if n == 1 {
         return vec![0];
@@ -27,14 +32,24 @@ pub fn cluster_embeddings(segment_embeddings: &[SegmentEmbedding], max_speakers:
 
     let dendrogram = linkage(&mut condensed, n, Method::Complete);
     let steps = dendrogram.steps();
-    let merges_to_make = n.saturating_sub(max_speakers);
+    tracing::debug!(
+        heights = ?steps.iter().map(|step| step.dissimilarity).collect::<Vec<_>>(),
+        merge_threshold,
+        "dendrogram merge heights"
+    );
 
     // kodama creates new cluster IDs n..2n-1 at each step.
-    // By using a UnionFind of size 2*n, we can map both operands and the new ID 
+    // By using a UnionFind of size 2*n, we can map both operands and the new ID
     // into the same disjoint set. Petgraph handles the internal representative mapping.
     let mut uf = UnionFind::new(2 * n);
 
-    for (step_idx, step) in steps.iter().enumerate().take(merges_to_make) {
+    // Complete linkage is monotone (merge heights never decrease), so every
+    // merge below the threshold is a prefix of `steps`.
+    for (step_idx, step) in steps
+        .iter()
+        .enumerate()
+        .take_while(|(_, step)| step.dissimilarity < merge_threshold)
+    {
         let new_cluster = n + step_idx;
         uf.union(step.cluster1, new_cluster);
         uf.union(step.cluster2, new_cluster);
@@ -60,7 +75,7 @@ pub fn cosine_distance(a: &[f32], b: &[f32]) -> f64 {
     if a.is_empty() || b.is_empty() {
         return 1.0;
     }
-    
+
     let is_zero_a = a.iter().all(|&x| x == 0.0);
     let is_zero_b = b.iter().all(|&x| x == 0.0);
     if is_zero_a || is_zero_b {
@@ -78,7 +93,6 @@ pub fn cosine_distance(a: &[f32], b: &[f32]) -> f64 {
 mod tests {
     use super::*;
 
-
     #[test]
     fn cluster_embeddings_separates_speakers() {
         // Single segment
@@ -87,7 +101,7 @@ mod tests {
             end: 1.0,
             embedding: vec![1.0, 0.0],
         }];
-        assert_eq!(cluster_embeddings(&single, 2), vec![0]);
+        assert_eq!(cluster_embeddings(&single, 0.7), vec![0]);
 
         // Four segments: two clusters
         let segments = vec![
@@ -113,10 +127,31 @@ mod tests {
             },
         ];
 
-        let labels = cluster_embeddings(&segments, 2);
+        let labels = cluster_embeddings(&segments, 0.7);
         assert_eq!(labels.len(), 4);
         assert_eq!(labels[0], labels[1]);
         assert_eq!(labels[2], labels[3]);
         assert_ne!(labels[0], labels[2]);
+    }
+
+    #[test]
+    fn cluster_embeddings_finds_one_speaker_in_one_voice() {
+        let segments: Vec<SegmentEmbedding> = [
+            [1.0, 0.0, 0.0],
+            [0.97, 0.05, 0.0],
+            [0.98, 0.0, 0.04],
+            [0.96, 0.03, 0.02],
+            [0.99, 0.02, 0.01],
+        ]
+        .iter()
+        .enumerate()
+        .map(|(i, embedding)| SegmentEmbedding {
+            start: i as f64,
+            end: (i + 1) as f64,
+            embedding: embedding.to_vec(),
+        })
+        .collect();
+
+        assert_eq!(cluster_embeddings(&segments, 0.7), vec![0; 5]);
     }
 }

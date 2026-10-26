@@ -30,9 +30,6 @@ pub async fn connect(uri: &str, user: &str, password: &str, database: &str) -> R
         .user(user)
         .password(password)
         .db(database)
-        .connection_timeout(Duration::from_secs(15)) // Default: 30
-        .tcp_keepalive(Some(Duration::from_secs(30))) // Default: 60
-        .idle_timeout(Some(Duration::from_secs(300))) // Default: never
         .build()
         .unwrap();
 

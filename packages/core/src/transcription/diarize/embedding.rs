@@ -1,11 +1,9 @@
-use std::path::Path;
-
-use anyhow::{Context, Result};
-use ort::session::builder::GraphOptimizationLevel;
-use ort::session::Session;
-
-use super::segmentation::Segmenter;
 use super::SegmentEmbedding;
+use super::segmentation::Segmenter;
+use anyhow::{Context, Result};
+use ort::session::Session;
+use ort::session::builder::GraphOptimizationLevel;
+use std::path::Path;
 
 /// Filename of the embedding model under `$MODELS_DIR`, as
 /// `scripts/download-models.py` writes it.
@@ -51,8 +49,8 @@ impl EmbeddingExtractor {
         let data = features.into_raw_vec_and_offset().0;
         let shape = [1i64, shape[0] as i64, shape[1] as i64]; // insert batch dim
 
-        let input =
-            ort::value::Tensor::from_array((shape, data)).context("failed to build feats tensor")?;
+        let input = ort::value::Tensor::from_array((shape, data))
+            .context("failed to build feats tensor")?;
         let outputs = self
             .session
             .run(ort::inputs!["feats" => input])
@@ -90,8 +88,7 @@ pub fn extract_segment_embeddings(
 
     let mut extractor = EmbeddingExtractor::new(embedding_model)?;
 
-    let mut segment_embeddings: Vec<SegmentEmbedding> =
-        Vec::with_capacity(speech_segments.len());
+    let mut segment_embeddings: Vec<SegmentEmbedding> = Vec::with_capacity(speech_segments.len());
     let mut skipped_short = 0usize;
     let mut skipped_nonfinite = 0usize;
 

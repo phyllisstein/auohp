@@ -84,7 +84,7 @@ pub fn run_with(input_path: &Path, cfg: &TranscribeConfig) -> Result<Transcripti
                     decoded.sample_rate,
                     &models_dir.join(segmentation::MODEL_FILE),
                     &models_dir.join(diarize::EMBEDDING_MODEL_FILE),
-                    cfg.diarize.max_speakers,
+                    cfg.diarize.merge_threshold,
                 )
             } else {
                 Ok(Vec::new())
