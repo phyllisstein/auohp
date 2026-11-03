@@ -508,7 +508,7 @@ fn score_drift(
     for seg in &hyp.segments {
         for w in &seg.words {
             for t in normalize(&w.word) {
-                words.push((t, w.start));
+                words.push((t, w.start_time));
             }
         }
     }
@@ -719,7 +719,7 @@ fn structure_stats(hyp: &TranscriptionResult, time_slope: Option<f64>) -> Struct
     let implausible = words
         .iter()
         .filter(|w| {
-            let d = w.end - w.start;
+            let d = w.end_time - w.start_time;
             d > 2.0 && d > (w.word.chars().count() as f64 / 4.0).max(2.0)
         })
         .count();
@@ -745,9 +745,9 @@ fn structure_stats(hyp: &TranscriptionResult, time_slope: Option<f64>) -> Struct
             .iter()
             .filter(|w| is_control_token_word(&w.word))
             .count(),
-        zero_duration_words: words.iter().filter(|w| w.end <= w.start).count(),
+        zero_duration_words: words.iter().filter(|w| w.end_time <= w.start_time).count(),
         implausible_duration_words: implausible,
-        backwards_time_words: words.iter().filter(|w| w.end < w.start).count(),
+        backwards_time_words: words.iter().filter(|w| w.end_time < w.start_time).count(),
         boundary_quantization: if hyp.segments.is_empty() {
             0.0
         } else {
@@ -775,8 +775,8 @@ mod tests {
                     .into_iter()
                     .map(|(w, s, e)| Word {
                         word: w.into(),
-                        start: s,
-                        end: e,
+                        start_time: s,
+                        end_time: e,
                         p: 1.0,
                     })
                     .collect(),

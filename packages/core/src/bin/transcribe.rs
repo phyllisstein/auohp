@@ -27,6 +27,10 @@ struct Cli {
     #[arg(long)]
     config: Option<PathBuf>,
 
+    /// Overwrite preexisting files
+    #[arg(long, short, default_value = "false")]
+    force: bool,
+
     /// Source audio/video file, or a directory containing multiple sources
     file: PathBuf,
 }
@@ -93,7 +97,7 @@ async fn main() -> Result<()> {
         };
         let p_label = p_fn.file_name().unwrap();
 
-        if p_fn.exists() {
+        if p_fn.exists() && !cli.force {
             println!(
                 "[{:?}] {:?}\tskipping ({:?} exists)",
                 Utc::now(),

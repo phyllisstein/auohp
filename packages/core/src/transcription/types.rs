@@ -11,8 +11,8 @@ use std::collections::HashSet;
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
 pub struct Word {
     pub word: String,
-    pub start: f64,
-    pub end: f64,
+    pub start_time: f64,
+    pub end_time: f64,
     pub p: f32,
 }
 

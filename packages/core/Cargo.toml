@@ -29,7 +29,7 @@ thiserror = "2"
 # `ort/cuda` on the shared crate instance that fastembed also pulls in.
 # The version must stay compatible with whatever ort fastembed resolves to,
 # since feature unification merges both requests into one crate instance.
-ort = "2.0.0-rc.13"
+ort = "2.0.0-rc.15"
 symphonia = { version = "0.5", features = ["isomp4", "aac", "wav", "pcm"] }
 rubato = "1"
 audioadapter-buffers = "2"
@@ -53,7 +53,7 @@ simsimd = "6.5"
 # `candle-core/cuda` in the features above) unifies features across the
 # graph and switches that backend on, which drags in candle-kernels and its
 # PTX compile. That build fails outright on pre-Ampere CUDA hardware.
-fastembed = { version = "6" }
+fastembed = { version = "7" }
 
 # Structured logging --- tracing instruments async code; tracing-subscriber
 # formats and emits those events (to stdout, to files, etc.)
@@ -79,3 +79,5 @@ chrono = { version = "0.4", features = ["serde"] }
 unicode-segmentation = "1"
 
 cruet = "1"
+
+asserting = "0.17"

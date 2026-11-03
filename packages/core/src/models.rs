@@ -2,7 +2,9 @@ use std::path::PathBuf;
 
 /// Where `scripts/download-models.py` installs models when `$MODELS_DIR` is
 /// unset. Each module owns the *filename* of the model it drives
-/// ([`whisper::MODEL_FILE`], [`segmentation::MODEL_FILE`], and so on); this
+/// ([`whisper::MODEL_FILE`](crate::transcription::WHISPER_MODEL_FILE),
+/// [`segmentation::MODEL_FILE`](crate::transcription::SEGMENTATION_MODEL_FILE),
+/// and so on); this
 /// only resolves the directory they all sit in.
 // FIXME: `env!` expands at compile time, so this is the build machine's
 // source tree, contrary to what `models_dir()` claims below; a relocated

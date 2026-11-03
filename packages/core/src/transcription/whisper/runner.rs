@@ -7,7 +7,7 @@ use super::super::config::TranscribeConfig;
 use super::super::types::Word;
 use super::alignment::{collect_words, round_to, strip_turn_dash};
 use super::model::WhisperModel;
-use super::vad::{apply_vad, VadTimeline};
+use super::vad::{VadTimeline, apply_vad};
 
 /// A transcription segment returned by Whisper.
 ///
@@ -140,8 +140,8 @@ pub fn transcribe(
         let words = collect_words(&seg, start, end, special_min)?
             .into_iter()
             .map(|w| Word {
-                start: round_to(timeline.to_original(w.start), 2),
-                end: round_to(timeline.to_original(w.end), 2),
+                start_time: round_to(timeline.to_original(w.start_time), 2),
+                end_time: round_to(timeline.to_original(w.end_time), 2),
                 ..w
             })
             .collect();

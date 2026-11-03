@@ -196,8 +196,8 @@ pub fn collect_words(
                 .max(*start);
             Word {
                 word: word.clone(),
-                start: *start,
-                end,
+                start_time: *start,
+                end_time: end,
                 p: round_to(*p as f64, 2) as f32,
             }
         })

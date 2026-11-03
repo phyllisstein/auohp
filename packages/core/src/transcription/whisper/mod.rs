@@ -22,7 +22,7 @@
 //! looks at it.
 //!
 //! Rather than switch to the context-owned `whisper_full` (which would give up
-//! the caller-managed state this pipeline is built around), [`apply_vad`] runs
+//! the caller-managed state this pipeline is built around), [`vad::apply_vad`] runs
 //! Silero explicitly and hands Whisper the filtered audio. That reproduces
 //! whisper.cpp's own construction (`whisper.cpp:6641-6700`): concatenate the
 //! detected speech regions, extend all but the last by `samples_overlap`, and
@@ -31,7 +31,7 @@
 //! The cost of doing it ourselves is that **Whisper's timestamps then refer to
 //! the filtered timeline**, which is shorter than the real recording and has the
 //! silences removed. whisper.cpp keeps an internal `vad_mapping_table` for this;
-//! we keep [`VadTimeline`] and map every segment and word time back before the
+//! we keep [`vad::VadTimeline`] and map every segment and word time back before the
 //! result leaves this module. Skipping that step would produce a transcript whose
 //! timings drift further out of sync the more silence the recording contains---wrong
 //! in a way that looks plausible right up until someone scrubs the video.
