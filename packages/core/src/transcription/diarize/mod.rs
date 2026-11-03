@@ -1,19 +1,19 @@
-//! Speaker diarization: segmentation (see [`super::segmentation`]) + wespeaker
-//! embeddings + agglomerative clustering, capped at a known maximum speaker
-//! count.
+//! Speaker diarization: segmentation (see [`segmentation`]) + wespeaker
+//! embeddings + agglomerative clustering, merged down to a distance threshold
+//! rather than a fixed speaker count.
 //!
 //! This is a restoration of a feature dropped in commit `469e9d4` ("Drop
 //! diarization"), rebuilt against the current `packages/core` pipeline shape.
-//! Segmentation goes through [`super::segmentation::Segmenter`] instead of
+//! Segmentation goes through [`segmentation::Segmenter`] instead of
 //! the buggy `pyannote_rs::get_segments` (see that module's doc comment for
 //! why), and the embedding extractor is a direct `ort` + `knf-rs` call
 //! instead of going through the `pyannote-rs` crate, for the same reason:
 //! `pyannote-rs` doesn't compile against this workspace's `ort` version.
 //! Clustering keeps the pre-drop version's overall shape (agglomerative,
-//! cosine distance, capped cluster count) but switches linkage method from
-//! `Average` to `Complete` --- validating against real interview audio
-//! surfaced a real problem with the old choice; see
-//! [`cluster::cluster_embeddings`]'s doc comment for the full story.
+//! cosine distance) but switches linkage method from `Average` to
+//! `Complete`---validating against real interview audio surfaced a real
+//! problem with the old choice---and stops merging at a distance threshold instead of a
+//! fixed cluster count; see [`cluster::cluster_embeddings`].
 //!
 //! ## Model
 //!
@@ -32,7 +32,8 @@ pub use cluster::{cluster_embeddings, cosine_distance};
 pub use embedding::EMBEDDING_MODEL_FILE;
 pub use embedding::extract_segment_embeddings;
 
-use anyhow::Result;
+use anyhow::{Context, Result};
+use ort::ep;
 use std::collections::HashMap;
 use std::path::Path;
 
@@ -67,8 +68,26 @@ pub fn diarize(
     embedding_model: &Path,
     merge_threshold: f64,
 ) -> Result<Vec<DiarizedSegment>> {
-    let segment_embeddings =
-        extract_segment_embeddings(samples, sample_rate, segmentation_model, embedding_model)?;
+    let ort_environment = ort::init()
+        .with_name("diarize")
+        .with_telemetry(false)
+        .with_execution_providers([
+            #[cfg(feature = "cuda")]
+            ep::CUDA::default().build(),
+            #[cfg(feature = "metal")]
+            ep::CoreML::default().build(),
+            ep::CPU::default().build(),
+        ])
+        .build()
+        .context("failed to create ONNX Runtime environment for diarization")?;
+
+    let segment_embeddings = extract_segment_embeddings(
+        samples,
+        sample_rate,
+        segmentation_model,
+        embedding_model,
+        &ort_environment,
+    )?;
     if segment_embeddings.is_empty() {
         return Ok(Vec::new());
     }

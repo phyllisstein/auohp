@@ -1,6 +1,7 @@
 use super::SegmentEmbedding;
 use super::segmentation::Segmenter;
 use anyhow::{Context, Result};
+use ort::environment::Environment;
 use ort::session::Session;
 use ort::session::builder::GraphOptimizationLevel;
 use std::path::Path;
@@ -21,10 +22,10 @@ pub struct EmbeddingExtractor {
 }
 
 impl EmbeddingExtractor {
-    pub fn new(model_path: &Path) -> Result<Self> {
+    pub fn new(model_path: &Path, ort_environment: &Environment) -> Result<Self> {
         // See `segmentation::Segmenter::new` for why these are `.map_err`
         // rather than `?`: `ort::Error<SessionBuilder>` isn't `Send + Sync`.
-        let session = Session::builder()
+        let session = Session::builder(ort_environment)
             .map_err(|e| anyhow::anyhow!("failed to create session builder: {e}"))?
             .with_optimization_level(GraphOptimizationLevel::Level3)
             .map_err(|e| anyhow::anyhow!("failed to set optimization level: {e}"))?
@@ -43,7 +44,11 @@ impl EmbeddingExtractor {
         // other crate's conversion traits. Round-tripping through
         // `(shape, Vec<f32>)` sidesteps the mismatch entirely: `ort::Tensor`
         // accepts any `(shape, Vec<T>)` tuple without needing ndarray at all.
-        let features = knf_rs::compute_fbank(samples)
+        // WeSpeaker trains on int16-scale waveforms. At [-1, 1] scale, Kaldi's
+        // FLT_EPSILON energy floor clamps quiet bins before the log, and the
+        // per-utterance mean subtraction can't recover them.
+        let scaled: Vec<f32> = samples.iter().map(|s| s * 32768.0).collect();
+        let features = knf_rs::compute_fbank(&scaled)
             .map_err(|e| anyhow::anyhow!("fbank extraction failed: {e}"))?;
         let shape = features.shape().to_vec();
         let data = features.into_raw_vec_and_offset().0;
@@ -67,7 +72,7 @@ impl EmbeddingExtractor {
 }
 
 /// Run segmentation + embedding extraction, without clustering. Factored out
-/// of [`diarize`] so validation tooling can inspect embeddings directly ---
+/// of [`super::diarize`] so validation tooling can inspect embeddings directly ---
 /// e.g. checking whether same-speaker segments actually land closer together
 /// than different-speaker ones is a much more direct diagnostic than reading
 /// clustering output when diarization behaves unexpectedly on real audio.
@@ -76,8 +81,9 @@ pub fn extract_segment_embeddings(
     sample_rate: u32,
     segmentation_model: &Path,
     embedding_model: &Path,
+    ort_environment: &Environment,
 ) -> Result<Vec<SegmentEmbedding>> {
-    let mut segmenter = Segmenter::new(segmentation_model)?;
+    let mut segmenter = Segmenter::new(segmentation_model, ort_environment)?;
     let speech_segments = segmenter.segment(samples, sample_rate)?;
 
     if speech_segments.is_empty() {
@@ -85,8 +91,12 @@ pub fn extract_segment_embeddings(
         return Ok(Vec::new());
     }
     tracing::info!(segments = speech_segments.len(), "segmentation complete");
+    tracing::debug!(
+        durations = ?speech_segments.iter().map(|seg| seg.end - seg.start).collect::<Vec<_>>(),
+        "segment durations"
+    );
 
-    let mut extractor = EmbeddingExtractor::new(embedding_model)?;
+    let mut extractor = EmbeddingExtractor::new(embedding_model, ort_environment)?;
 
     let mut segment_embeddings: Vec<SegmentEmbedding> = Vec::with_capacity(speech_segments.len());
     let mut skipped_short = 0usize;

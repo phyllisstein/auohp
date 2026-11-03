@@ -106,7 +106,7 @@ fn main() -> Result<()> {
         decoded.sample_rate,
         &models_dir.join(SEGMENTATION_MODEL_FILE),
         &models_dir.join(EMBEDDING_MODEL_FILE),
-        2,
+        0.7,
     )?;
     eprintln!("Predicted {} diarized segments", predicted.len());
 

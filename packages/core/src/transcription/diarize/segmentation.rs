@@ -41,8 +41,9 @@
 use std::path::Path;
 
 use anyhow::{Context, Result};
-use ort::session::builder::GraphOptimizationLevel;
+use ort::environment::Environment;
 use ort::session::Session;
+use ort::session::builder::GraphOptimizationLevel;
 
 /// Filename of the segmentation model under `$MODELS_DIR`, as
 /// `scripts/download-models.py` writes it.
@@ -76,7 +77,7 @@ pub struct Segmenter {
 }
 
 impl Segmenter {
-    pub fn new(model_path: &Path) -> Result<Self> {
+    pub fn new(model_path: &Path, ort_environment: &Environment) -> Result<Self> {
         // `ort::Error<SessionBuilder>` embeds the builder itself as context,
         // which (through its custom-operator registration slot) isn't
         // `Send + Sync` --- so it can never satisfy `anyhow::Error`'s `From`
@@ -85,7 +86,7 @@ impl Segmenter {
         // the same trait-bound wall that makes `pyannote-rs` uncompilable
         // against this workspace's `ort` version (see this module's doc
         // comment) --- the difference is we control every call site here.
-        let session = Session::builder()
+        let session = Session::builder(ort_environment)
             .map_err(|e| anyhow::anyhow!("failed to create session builder: {e}"))?
             .with_optimization_level(GraphOptimizationLevel::Level3)
             .map_err(|e| anyhow::anyhow!("failed to set optimization level: {e}"))?
@@ -130,9 +131,11 @@ impl Segmenter {
             let window = &padded[window_start..window_end];
 
             // Shape [1, 1, samples]: batch=1, channels=1, raw waveform.
-            let input =
-                ort::value::Tensor::from_array(([1i64, 1i64, window.len() as i64], window.to_vec()))
-                    .context("failed to build segmentation input tensor")?;
+            let input = ort::value::Tensor::from_array((
+                [1i64, 1i64, window.len() as i64],
+                window.to_vec(),
+            ))
+            .context("failed to build segmentation input tensor")?;
             let outputs = self
                 .session
                 .run(ort::inputs!["input" => input])

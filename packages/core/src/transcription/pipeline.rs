@@ -112,5 +112,100 @@ pub fn run_with(input_path: &Path, cfg: &TranscribeConfig) -> Result<Transcripti
         })
         .collect();
 
-    Ok(segments.into())
+    let speaker_segments = merge_speaker_segments(segments);
+
+    Ok(speaker_segments.into())
+}
+
+fn merge_speaker_segments(segments: Vec<Segment>) -> Vec<Segment> {
+    let mut merged: Vec<Segment> = Vec::with_capacity(segments.len());
+
+    for segment in segments {
+        match merged.last_mut() {
+            Some(running) if running.speaker == segment.speaker => {
+                running.end_time = segment.end_time;
+                running.text.push(' ');
+                running.text.push_str(&segment.text);
+                running.words.extend(segment.words);
+            }
+            _ => merged.push(segment),
+        }
+    }
+
+    merged
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use asserting::prelude::*;
+
+    #[test]
+    fn test_speaker_segments() {
+        let segments = vec![
+            Segment {
+                speaker: Some("SPEAKER_00".to_string()),
+                text: "Hello, world!".to_string(),
+                start_time: 0.0,
+                end_time: 2.0,
+                words: vec![
+                    Word {
+                        start_time: 0.0,
+                        end_time: 1.0,
+                        word: "Hello,".to_string(),
+                        p: 0.0,
+                    },
+                    Word {
+                        start_time: 1.0,
+                        end_time: 2.0,
+                        word: "world!".to_string(),
+                        p: 0.0,
+                    },
+                ],
+            },
+            Segment {
+                speaker: Some("SPEAKER_00".to_string()),
+                text: "Cello, world!".to_string(),
+                start_time: 2.0,
+                end_time: 4.0,
+                words: vec![
+                    Word {
+                        start_time: 2.0,
+                        end_time: 3.0,
+                        word: "Cello,".to_string(),
+                        p: 0.0,
+                    },
+                    Word {
+                        start_time: 3.0,
+                        end_time: 4.0,
+                        word: "world!".to_string(),
+                        p: 0.0,
+                    },
+                ],
+            },
+            Segment {
+                speaker: Some("SPEAKER_01".to_string()),
+                text: "Hi".to_string(),
+                start_time: 4.0,
+                end_time: 5.0,
+                words: vec![Word {
+                    start_time: 4.0,
+                    end_time: 5.0,
+                    word: "Hi".to_string(),
+                    p: 0.0,
+                }],
+            },
+        ];
+
+        let merged_segments = merge_speaker_segments(segments);
+
+        assert_that!(merged_segments.clone()).has_length(2);
+        assert_that!(&merged_segments[0].speaker).is_equal_to(&Some("SPEAKER_00".to_string()));
+        assert_that!(&merged_segments[0].text).is_equal_to("Hello, world! Cello, world!");
+        assert_that!(&merged_segments[0].words).has_length(4);
+        assert_that!(merged_segments[0].start_time).is_equal_to(0.0);
+        assert_that!(merged_segments[0].end_time).is_equal_to(4.0);
+        assert_that!(&merged_segments[1].speaker).is_equal_to(&Some("SPEAKER_01".to_string()));
+        assert_that!(&merged_segments[1].text).is_equal_to("Hi");
+    }
 }
