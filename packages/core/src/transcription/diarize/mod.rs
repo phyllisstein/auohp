@@ -58,15 +58,18 @@ pub struct SegmentEmbedding {
 /// Run speaker diarization on 16 kHz mono f32 PCM samples (whisper.cpp's
 /// native format --- callers pass `DecodedAudio::samples` directly).
 ///
-/// `merge_threshold` is the cosine distance below which two speaker clusters
-/// merge; the speaker count is whatever the threshold leaves. See
-/// [`super::config::DiarizeConfig::merge_threshold`].
+/// `max_speakers` caps the number of distinct speaker clusters. AUOHP
+/// interviews are near-universally a two-person Q&A (interviewer +
+/// interviewee); `4330866` ("Cap diarized speakers at 2") made 2 the
+/// deliberate default the last time this ran, which [`super::config::DiarizeConfig`]
+/// preserves as a default rather than an architectural limit --- nothing
+/// here assumes exactly two.
 pub fn diarize(
     samples: &[f32],
     sample_rate: u32,
     segmentation_model: &Path,
     embedding_model: &Path,
-    merge_threshold: f64,
+    max_speakers: usize,
 ) -> Result<Vec<DiarizedSegment>> {
     let ort_environment = ort::init()
         .with_name("diarize")
@@ -92,7 +95,7 @@ pub fn diarize(
         return Ok(Vec::new());
     }
 
-    let labels = cluster_embeddings(&segment_embeddings, merge_threshold);
+    let labels = cluster_embeddings(&segment_embeddings, max_speakers);
 
     Ok(segment_embeddings
         .iter()
