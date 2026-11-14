@@ -33,7 +33,7 @@ pub use embedding::EMBEDDING_MODEL_FILE;
 pub use embedding::extract_segment_embeddings;
 
 use crate::onnx;
-use anyhow::{Context, Result};
+use anyhow::Result;
 use ort::ep;
 use ort::session::Session;
 use ort::session::builder::{AutoDevicePolicy, SessionBuilder};
