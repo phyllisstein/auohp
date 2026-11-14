@@ -107,23 +107,19 @@ QWEN3_REVISION = "97b0c614be4d77ee51c0cef4e5f07c00f9eb65b3"
 # `recipe.json` differs from this is rebuilt rather than skipped, so changing
 # the quantization settings here is enough to trigger a re-export.
 #
-# Parity of this recipe against sentence-transformers was checked once, by
-# hand against an fp32 reference, on a right-padded mixed-length batch:
-# 0.9986--0.9995 cosine, and batch-independent to within 1e-7. With the
-# revision and `exclude-newer` pinned, the export is reproducible; re-check
-# when either changes.
+# Parity against sentence-transformers was last checked by hand, against an
+# fp32 reference on a right-padded mixed-length batch, for an earlier recipe
+# that also int8-quantized `embed_tokens`: 0.9986--0.9995 cosine, and
+# batch-independent to within 1e-7. With the revision and `exclude-newer`
+# pinned, the export is reproducible; re-check when the recipe, revision, or
+# `exclude-newer` changes.
 QWEN3_RECIPE = {
     "model": QWEN3_MODEL_ID,
     "revision": QWEN3_REVISION,
-    "outputs": ["sentence_embedding"],
     # Weight-only int8: activations stay fp32, so an embedding never depends
-    # on which other texts shared its batch.
+    # on which other texts shared its batch. onnxruntime 1.28 quantizes
+    # `Gather` at 4 bits only, so the `embed_tokens` table stays fp32.
     "quantization": {"bits": 8, "block_size": 128, "symmetric": True, "ops": ["MatMul"]},
-    # The 620 MB `embed_tokens` table is quantized by hand, since
-    # onnxruntime 1.28 quantizes `Gather` at 4 bits only (and otherwise skips
-    # it with nothing but an unconfigured-logger error). See
-    # `_quantize_embeddings`.
-    "embeddings": {"bits": 8, "symmetric": True, "granularity": "row"},
 }
 
 
@@ -142,9 +138,7 @@ def export_qwen3(dest: Path) -> None:
 
     print("  exporting (fp32)")
     _export_fp32(exported)
-    print("  pruning token_embeddings output")
-    _prune_outputs(exported / "model.onnx", keep=QWEN3_RECIPE["outputs"])
-    print("  quantizing (int8 weight-only, int8 embeddings)")
+    print("  quantizing (int8 weight-only)")
     _quantize(exported / "model.onnx", final / "model.onnx")
     for f in exported.iterdir():
         if not f.name.startswith("model.onnx"):
@@ -174,26 +168,6 @@ def _export_fp32(out: Path) -> None:
     )
 
 
-def _prune_outputs(model_path: Path, keep: list[str]) -> None:
-    """Drop graph outputs not in `keep`, editing the graph proto only.
-
-    The sentence-transformers export emits both `token_embeddings`
-    (batch x seq x 1024) and the pooled, normalized `sentence_embedding`.
-    fastembed's default precedence reaches `sentence_embedding` only because
-    no output is named `last_hidden_state`; with a single output it takes the
-    `OnlyOne` branch instead, and ORT never materializes the token tensor.
-    """
-    import onnx
-
-    # `load_external_data=False` reads the 1 MB graph, not the 2.3 GB of
-    # weights; saving it back leaves the `model.onnx_data` references intact.
-    model = onnx.load(model_path, load_external_data=False)
-    outputs = [o for o in model.graph.output if o.name in keep]
-    del model.graph.output[:]
-    model.graph.output.extend(outputs)
-    onnx.save(model, model_path)
-
-
 def _quantize(src: Path, dest: Path) -> None:
     import onnx
     from onnxruntime.quantization.matmul_nbits_quantizer import (
@@ -210,7 +184,6 @@ def _quantize(src: Path, dest: Path) -> None:
     )
     quantizer = MatMulNBitsQuantizer(onnx.load(src), algo_config=config)
     quantizer.process()
-    _quantize_embeddings(quantizer.model.model)
 
     # The output is under protobuf's 2 GB cap, but `embedder.rs` always reads
     # `model.onnx_data`, so the weights stay external under that exact name.
@@ -223,52 +196,6 @@ def _quantize(src: Path, dest: Path) -> None:
         all_tensors_to_one_file=True,
         location="model.onnx_data",
     )
-
-
-def _quantize_embeddings(model) -> None:
-    """Replace the fp32 `embed_tokens` lookup with an int8 one, in place.
-
-    Each row (one token's vector) gets its own symmetric scale, so the lookup
-    becomes two gathers---int8 rows and their fp32 scales---and a multiply:
-
-        Gather(W, ids)  =>  Cast(Gather(Q, ids), float) * Gather(S, ids)
-
-    `S` is shaped (vocab, 1) so the gathered scales broadcast across the
-    hidden dimension. Like the `MatMulNBits` weights, nothing here depends on
-    the batch.
-    """
-    import numpy as np
-    from onnx import TensorProto, helper, numpy_helper
-
-    graph = model.graph
-    (table,) = [t for t in graph.initializer if t.name.endswith("embed_tokens.weight")]
-    (gather,) = [n for n in graph.node if n.op_type == "Gather" and n.input[0] == table.name]
-    assert all(a.name != "axis" or a.i == 0 for a in gather.attribute)
-
-    w = numpy_helper.to_array(table)
-    scale = np.abs(w).max(axis=1, keepdims=True) / 127
-    scale[scale == 0] = 1  # all-zero rows (unused vocab slots) stay zero
-    q = np.clip(np.rint(w / scale), -127, 127).astype(np.int8)
-
-    q_name, s_name = f"{table.name}_q8", f"{table.name}_scale"
-    ids, out = gather.input[1], gather.output[0]
-    graph.initializer.remove(table)
-    graph.initializer.extend([
-        numpy_helper.from_array(q, q_name),
-        numpy_helper.from_array(scale.astype(np.float32), s_name),
-    ])
-
-    # Splice the replacement in where the old `Gather` stood, so the node list
-    # stays topologically sorted.
-    at = list(graph.node).index(gather)
-    graph.node.remove(gather)
-    for offset, node in enumerate([
-        helper.make_node("Gather", [q_name, ids], [f"{out}_q8"]),
-        helper.make_node("Cast", [f"{out}_q8"], [f"{out}_f32"], to=TensorProto.FLOAT),
-        helper.make_node("Gather", [s_name, ids], [f"{out}_scale"]),
-        helper.make_node("Mul", [f"{out}_f32", f"{out}_scale"], [out]),
-    ]):
-        graph.node.insert(at + offset, node)
 
 
 # --- Main ---------------------------------------------------------------------
@@ -303,7 +230,7 @@ def main() -> None:
         models_dir / "ggml-silero-v6.2.0.bin",
     )
 
-    print("\n==> Qwen3-Embedding-0.6B (ONNX, int8, ~610 MB)")
+    print("\n==> Qwen3-Embedding-0.6B (ONNX, int8, ~1.1 GB)")
     export_qwen3(models_dir / "Qwen3-Embedding-0.6B")
 
     # Speech/silence frame classifier used to detect speaker turn boundaries.
