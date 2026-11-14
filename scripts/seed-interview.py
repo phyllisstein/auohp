@@ -62,7 +62,10 @@ def match_interview(interview_fname: str, interview_data) -> Interview | None:
     interviews = interview_data.get("interviews", [])
     sm = SequenceMatcher()
     sm.set_seq2(interview_fname)
-    ratios = [(interview, sm.set_seq1(interview.get("filename")) or sm.ratio()) for interview in interviews]
+    ratios = [
+        (interview, sm.set_seq1(interview.get("filename")) or sm.ratio())
+        for interview in interviews
+    ]
     ratios = sorted(ratios, key=lambda x: x[1], reverse=True)
     most_similar_interview = ratios[0]
     if most_similar_interview and most_similar_interview[1] >= 0.5:
@@ -94,13 +97,19 @@ def match_vimeo_video(interview: Interview, vimeo_data) -> VimeoVideo | None:
     return None
 
 
-def get_seed_query(interview: Interview, vimeo_video: VimeoVideo | None, transcription_segments):
+def get_seed_query(
+    interview: Interview,
+    vimeo_video: VimeoVideo | None,
+    transcription_segments,
+    overwrite: bool = False,
+):
     input_data = {
         "input": {
             "number": interview.interview_number,
             "narrator": interview.narrator,
             "date": interview.interview_date.isoformat(),
             "segments": json.dumps(transcription_segments),
+            "overwrite": overwrite,
         },
     }
 
@@ -144,11 +153,17 @@ def execute_seed_query(request_data, graphql_endpoint: str):
     help="Path to the interview manifest file",
     default="docs/interview-manifest.yaml",
 )
+@click.option(
+    "--overwrite",
+    is_flag=True,
+    help="Overwrite existing interviews in the database",
+)
 def main(
     vimeo_manifest: Path,
     graphql_endpoint: str,
     interview_manifest: Path,
     transcript: Path,
+    overwrite: bool,
 ):
     with open(interview_manifest, "r") as f:
         interview_data = yaml.safe_load(f)
@@ -177,21 +192,23 @@ def main(
 
         interview = match_interview(transcript.stem, interview_data)
         if not interview:
-            print(
-                f"Interview {name} not found in the interview manifest."
-            )
+            print(f"Interview {name} not found in the interview manifest.")
             continue
 
         vimeo_video = match_vimeo_video(interview, vimeo_data)
         if not vimeo_video:
             print(f"No matching Vimeo video found for interview {name}.")
 
-
         with open(transcript, "r") as f:
             transcript_data = json.load(f)
         transcription = transcript_data.get("transcription")
 
-        seed_query = get_seed_query(interview, vimeo_video, transcription.get("segments", []))
+        seed_query = get_seed_query(
+            interview,
+            vimeo_video,
+            transcription.get("segments", []),
+            overwrite=overwrite,
+        )
         # print(f"Seed query: {json.dumps(seed_query)}")
         res = execute_seed_query(seed_query, graphql_endpoint)
         print(f"Seed query response: {json.dumps(res, indent=4)}")

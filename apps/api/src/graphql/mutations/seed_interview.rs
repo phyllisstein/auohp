@@ -35,13 +35,16 @@ pub struct SeedInterviewInput {
     pub segments: String,
     /// Optional asset URLs associated with the interview.
     pub assets: Option<InterviewAssetsInput>,
+    /// Overwrite transcriptions matching this interview
+    #[graphql(default = false)]
+    pub overwrite: bool,
 }
 
 /// Maps a diarization speaker label to a person and their role.
 #[derive(InputObject, Clone)]
 pub struct SpeakerMappingInput {
     /// Diarization label from the transcription pipeline (e.g. "SPEAKER_00").
-    pub label: String,
+    pub tag: String,
     /// The person's display name (e.g. "Jim Hubbard").
     pub name: String,
     /// The role this person plays in this interview.
@@ -53,7 +56,7 @@ pub struct SpeakerMappingInput {
 impl From<SpeakerMappingInput> for BoltType {
     fn from(speaker_mapping: SpeakerMappingInput) -> BoltType {
         let mut pairs = vec![
-            ("label", BoltType::from(speaker_mapping.label)),
+            ("tag", BoltType::from(speaker_mapping.tag)),
             ("name", BoltType::from(speaker_mapping.name)),
         ];
 
@@ -171,15 +174,17 @@ pub async fn seed_interview(
         "creating new interview nodes"
     );
 
-    txn.run(
-        query(
-            r#"
-                MATCH (p)<-[:INTERVIEWS]-(i:Interview {number: $interviewNumber})-[:HAS_TRANSCRIPT]->(t)-[:CONTAINS]->(s)
-                MATCH (i)-[:HAS_ASSET]->(a)
-                DETACH DELETE a, i, s, t, p
-            "#
-        ).param("interviewNumber", input.number),
-    ).await?;
+    if input.overwrite {
+        txn.run(
+            query(
+                r#"
+                    MATCH (p)<-[:INTERVIEWS]-(i:Interview {number: $interviewNumber})-[:HAS_TRANSCRIPT]->(t)-[:CONTAINS]->(s)
+                    MATCH (i)-[:HAS_ASSET]->(a)
+                    DETACH DELETE a, i, s, t, p
+                "#
+            ).param("interviewNumber", input.number),
+        ).await?;
+    }
 
     txn.run(
         query(
@@ -196,8 +201,10 @@ pub async fn seed_interview(
                     })
             MERGE (transcript:Transcript {uid: $transcriptUid})
                 ON CREATE SET transcript.createdAt = datetime(), transcript.updatedAt = datetime()
+                ON MATCH SET speaker.updatedAt = datetime()
             MERGE (narrator:Person {name: $narratorName, uid: $narratorUid})
                 ON CREATE SET narrator.createdAt = datetime(), narrator.updatedAt = datetime()
+                ON MATCH SET speaker.updatedAt = datetime()
             MERGE (interview)-[:INTERVIEWS]->(narrator)
             MERGE (interview)-[:HAS_TRANSCRIPT]->(transcript)
         "#,
@@ -291,7 +298,9 @@ pub async fn seed_interview(
                    endTime: s.endTime
                  }}]->(statement)
 
-                MERGE (transcript)-[:WITH_SPEAKER]->(speaker:Speaker {{label: coalesce(s.speaker, "SPEAKER_??"), createdAt: datetime(), updatedAt: datetime()}})
+                MERGE (speaker:Speaker {{tag: coalesce(s.speaker, "UNKNOWN")}})<-[:WITH_SPEAKER]-(transcript)
+                    ON CREATE SET speaker.createdAt = datetime(), speaker.updatedAt = datetime()
+                    ON MATCH SET speaker.updatedAt = datetime()
                 MERGE (speaker)-[:SAYS]->(statement)
             "#,
             transcriptUid = transcript_uid.clone(),
