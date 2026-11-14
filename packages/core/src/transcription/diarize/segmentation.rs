@@ -41,7 +41,6 @@
 use std::path::Path;
 
 use anyhow::{Context, Result};
-use ort::environment::Environment;
 use ort::session::Session;
 use ort::session::builder::GraphOptimizationLevel;
 
@@ -77,7 +76,7 @@ pub struct Segmenter {
 }
 
 impl Segmenter {
-    pub fn new(model_path: &Path, ort_environment: &Environment) -> Result<Self> {
+    pub fn new(model_path: &Path) -> Result<Self> {
         // `ort::Error<SessionBuilder>` embeds the builder itself as context,
         // which (through its custom-operator registration slot) isn't
         // `Send + Sync` --- so it can never satisfy `anyhow::Error`'s `From`
@@ -86,8 +85,7 @@ impl Segmenter {
         // the same trait-bound wall that makes `pyannote-rs` uncompilable
         // against this workspace's `ort` version (see this module's doc
         // comment) --- the difference is we control every call site here.
-        let session = Session::builder(ort_environment)
-            .map_err(|e| anyhow::anyhow!("failed to create session builder: {e}"))?
+        let session = super::session_builder()?
             .with_optimization_level(GraphOptimizationLevel::Level3)
             .map_err(|e| anyhow::anyhow!("failed to set optimization level: {e}"))?
             .with_intra_threads(1)

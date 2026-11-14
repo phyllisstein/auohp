@@ -32,10 +32,34 @@ pub use cluster::{cluster_embeddings, cosine_distance};
 pub use embedding::EMBEDDING_MODEL_FILE;
 pub use embedding::extract_segment_embeddings;
 
+use crate::onnx;
 use anyhow::{Context, Result};
 use ort::ep;
+use ort::session::Session;
+use ort::session::builder::{AutoDevicePolicy, SessionBuilder};
 use std::collections::HashMap;
 use std::path::Path;
+
+/// A session builder on the shared ONNX Runtime environment, registering
+/// the accelerator EP the build enables (`cuda`, `metal`), else CPU.
+///
+/// `PreferCPU` applies only when no EP below actually registers a provider
+/// (`ep::CPU` doesn't). Without it, ort's default auto-selection
+/// (`MaxEfficiency`) would put a CPU-only build on CoreML anyway.
+fn session_builder() -> Result<SessionBuilder> {
+    Session::builder(&onnx::environment()?)
+        .map_err(|e| anyhow::anyhow!("failed to create session builder: {e}"))?
+        .with_auto_device(AutoDevicePolicy::PreferCPU)
+        .map_err(|e| anyhow::anyhow!("failed to set device policy: {e}"))?
+        .with_execution_providers([
+            #[cfg(feature = "cuda")]
+            ep::CUDA::default().build(),
+            #[cfg(feature = "metal")]
+            ep::CoreML::default().build(),
+            ep::CPU::default().build(),
+        ])
+        .map_err(|e| anyhow::anyhow!("failed to register execution providers: {e}"))
+}
 
 /// A diarized speech segment: a time range attributed to a speaker.
 #[derive(Debug, Clone, serde::Serialize)]
@@ -71,25 +95,11 @@ pub fn diarize(
     embedding_model: &Path,
     max_speakers: usize,
 ) -> Result<Vec<DiarizedSegment>> {
-    let ort_environment = ort::init()
-        .with_name("diarize")
-        .with_telemetry(false)
-        .with_execution_providers([
-            #[cfg(feature = "cuda")]
-            ep::CUDA::default().build(),
-            #[cfg(feature = "metal")]
-            ep::CoreML::default().build(),
-            ep::CPU::default().build(),
-        ])
-        .build()
-        .context("failed to create ONNX Runtime environment for diarization")?;
-
     let segment_embeddings = extract_segment_embeddings(
         samples,
         sample_rate,
         segmentation_model,
         embedding_model,
-        &ort_environment,
     )?;
     if segment_embeddings.is_empty() {
         return Ok(Vec::new());

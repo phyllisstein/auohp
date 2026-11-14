@@ -1,7 +1,6 @@
 use super::SegmentEmbedding;
 use super::segmentation::Segmenter;
 use anyhow::{Context, Result};
-use ort::environment::Environment;
 use ort::session::Session;
 use ort::session::builder::GraphOptimizationLevel;
 use std::path::Path;
@@ -22,11 +21,10 @@ pub struct EmbeddingExtractor {
 }
 
 impl EmbeddingExtractor {
-    pub fn new(model_path: &Path, ort_environment: &Environment) -> Result<Self> {
+    pub fn new(model_path: &Path) -> Result<Self> {
         // See `segmentation::Segmenter::new` for why these are `.map_err`
         // rather than `?`: `ort::Error<SessionBuilder>` isn't `Send + Sync`.
-        let session = Session::builder(ort_environment)
-            .map_err(|e| anyhow::anyhow!("failed to create session builder: {e}"))?
+        let session = super::session_builder()?
             .with_optimization_level(GraphOptimizationLevel::Level3)
             .map_err(|e| anyhow::anyhow!("failed to set optimization level: {e}"))?
             .with_intra_threads(1)
@@ -81,9 +79,8 @@ pub fn extract_segment_embeddings(
     sample_rate: u32,
     segmentation_model: &Path,
     embedding_model: &Path,
-    ort_environment: &Environment,
 ) -> Result<Vec<SegmentEmbedding>> {
-    let mut segmenter = Segmenter::new(segmentation_model, ort_environment)?;
+    let mut segmenter = Segmenter::new(segmentation_model)?;
     let speech_segments = segmenter.segment(samples, sample_rate)?;
 
     if speech_segments.is_empty() {
@@ -96,7 +93,7 @@ pub fn extract_segment_embeddings(
         "segment durations"
     );
 
-    let mut extractor = EmbeddingExtractor::new(embedding_model, ort_environment)?;
+    let mut extractor = EmbeddingExtractor::new(embedding_model)?;
 
     let mut segment_embeddings: Vec<SegmentEmbedding> = Vec::with_capacity(speech_segments.len());
     let mut skipped_short = 0usize;

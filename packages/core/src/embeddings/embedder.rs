@@ -14,7 +14,7 @@
 //!                           blocks the async executor.
 //!   - `Recipe`          --- the export's provenance, from `recipe.json`.
 
-use crate::models;
+use crate::{models, onnx};
 use anyhow::{Context, Result, anyhow, ensure};
 use ort::session::Session;
 use ort::session::builder::{AutoDevicePolicy, GraphOptimizationLevel};
@@ -99,14 +99,9 @@ impl Embedder {
         // Silicon partitions the graph onto CoreML and fails on any batch
         // larger than one. `PreferCPU` selects the plain CPU EP, which also
         // keeps activations fp32 as the recipe assumes.
-        let environment = ort::init()
-            .with_name("embed")
-            .with_telemetry(false)
-            .build()
-            .context("failed to create ONNX Runtime environment for embeddings")?;
         // `ort::Error<SessionBuilder>` isn't `Send + Sync`; see the note in
         // `transcription/diarize/segmentation.rs`.
-        let session = Session::builder(&environment)
+        let session = Session::builder(&onnx::environment()?)
             .map_err(|e| anyhow!("failed to create session builder: {e}"))?
             .with_auto_device(AutoDevicePolicy::PreferCPU)
             .map_err(|e| anyhow!("failed to set device policy: {e}"))?
