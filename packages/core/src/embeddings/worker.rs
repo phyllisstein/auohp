@@ -11,7 +11,7 @@
 //!   2. Background requests are processed *cooperatively*: the worker slices
 //!      a bulk request into small sub-batches and services waiting priority
 //!      requests between slices. Without this, one whole-interview
-//!      `fastembed` call would pin the thread and search would time out
+//!      `Embedder::embed` call would pin the thread and search would time out
 //!      behind it --- priority queueing alone can't preempt a single
 //!      monolithic inference.
 //!
@@ -36,7 +36,7 @@ struct EmbedRequest {
     reply: oneshot::Sender<EmbedResult>,
 }
 
-/// How many texts the worker embeds in one uninterruptible `fastembed` call
+/// How many texts the worker embeds in one uninterruptible `Embedder::embed` call
 /// when servicing a *background* request. This is the preemption granularity:
 /// a search request that arrives mid-seed waits at most one sub-batch's
 /// inference before it's serviced. Smaller = snappier search, more per-batch

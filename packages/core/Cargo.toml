@@ -24,11 +24,8 @@ thiserror = "2"
 # symphonia decodes audio from MP4/WAV/etc. containers.
 # rubato resamples to 16 kHz mono as required by Whisper.
 #
-# ort is not used directly but must be a direct dependency so that the
-# `metal` / `cuda` feature gates below can activate `ort/coreml` and
-# `ort/cuda` on the shared crate instance that fastembed also pulls in.
-# The version must stay compatible with whatever ort fastembed resolves to,
-# since feature unification merges both requests into one crate instance.
+# ort drives every ONNX model here (diarization and embeddings) directly.
+# The `metal` / `cuda` features gate `ort/coreml` and `ort/cuda`.
 ort = "2.0.0-rc.15"
 symphonia = { version = "0.5", features = ["isomp4", "aac", "wav", "pcm"] }
 rubato = "1"
@@ -45,15 +42,10 @@ kodama = "0.3"
 petgraph = "0.6"
 simsimd = "6.5"
 
-# On-device sentence embeddings --- fastembed wraps ONNX sentence transformers
-# (BAAI/bge-small-en-v1.5, 384-dim).
-#
-# Do not add candle-core as a direct dependency here. fastembed's candle
-# backend is optional; declaring candle-core directly (or gating
-# `candle-core/cuda` in the features above) unifies features across the
-# graph and switches that backend on, which drags in candle-kernels and its
-# PTX compile. That build fails outright on pre-Ampere CUDA hardware.
-fastembed = { version = "7" }
+# Tokenizer for the Qwen3 sentence-embedding model, which `ort` runs in
+# `embeddings/embedder.rs`. `onig` is the regex backend `tokenizer.json`'s
+# pre-tokenizer needs.
+tokenizers = { version = "0.23", default-features = false, features = ["onig"] }
 
 # Structured logging --- tracing instruments async code; tracing-subscriber
 # formats and emits those events (to stdout, to files, etc.)
