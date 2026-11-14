@@ -106,7 +106,7 @@ fn main() -> Result<()> {
         decoded.sample_rate,
         &models_dir.join(SEGMENTATION_MODEL_FILE),
         &models_dir.join(EMBEDDING_MODEL_FILE),
-        0.7,
+        2, // max_speakers: interviewer + interviewee
     )?;
     eprintln!("Predicted {} diarized segments", predicted.len());
 
