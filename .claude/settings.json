@@ -1,13 +1,11 @@
 {
-    "extraKnownMarketplaces": {
-        "ast-grep-marketplace": {
-            "source": {
-                "source": "github",
-                "repo": "ast-grep/agent-skill"
-            }
-        }
-    },
-    "enabledPlugins": {
-        "ast-grep@ast-grep-marketplace": true
+  "enabledPlugins": {},
+  "extraKnownMarketplaces": {
+    "ast-grep-marketplace": {
+      "source": {
+        "source": "github",
+        "repo": "ast-grep/agent-skill"
+      }
     }
+  }
 }

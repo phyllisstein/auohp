@@ -670,3 +670,7 @@ cache
 .turbo/
 .pnpm-store/
 jobs.sqlite*
+
+.agents/skills
+.claude/skills
+/skills-lock.json
