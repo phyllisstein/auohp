@@ -1,7 +1,10 @@
+use super::error::RpcError;
+
 use crate::AppState;
 use crate::UPLOADS_DIRECTORY;
 use crate::neo4j::{Db, bolt_map};
 use crate::transcription::{Transcription, parse_word_transcription};
+
 use axum::{
     Json,
     extract::{Multipart, State},
@@ -16,32 +19,10 @@ use tokio::{fs::File, io::BufWriter};
 use tokio_util::io::StreamReader;
 use tracing::error;
 
-pub struct TranscriptionError(anyhow::Error);
-
-impl IntoResponse for TranscriptionError {
-    fn into_response(self) -> Response {
-        (
-            StatusCode::INTERNAL_SERVER_ERROR,
-            format!("Something went wrong: {}", self.0),
-        )
-            .into_response()
-    }
-}
-
-impl<E> From<E> for TranscriptionError
-where
-    E: Into<anyhow::Error>,
-{
-    fn from(err: E) -> Self {
-        Self(err.into())
-    }
-}
-
-#[axum::debug_handler]
 pub async fn handle(
     State(db): State<Db>,
     mut multipart: Multipart,
-) -> Result<Json<Vec<Transcription>>, TranscriptionError> {
+) -> Result<Json<Vec<Transcription>>, RpcError> {
     db.run("RETURN 1").await?;
 
     let mut ts: Vec<Transcription> = Vec::new();

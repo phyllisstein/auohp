@@ -1,3 +1,4 @@
+mod error;
 mod transcription_upload;
 
 use crate::AppState;
