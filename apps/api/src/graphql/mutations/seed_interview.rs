@@ -1,19 +1,11 @@
 use crate::graphql::queries::interviews::Interview;
 use crate::jobs::{self, EmbedStatements, Scope, Trigger};
 use crate::neo4j::Db;
+use crate::neo4j::bolt_map;
 use crate::uid;
 use async_graphql::{Context, Enum, InputObject, SimpleObject};
-use neo4rs::{BoltMap, BoltString, BoltType, query};
+use neo4rs::{BoltType, query};
 use serde::{Deserialize, Serialize};
-
-/// Build a BoltMap from string-key / BoltType-value pairs.
-fn bolt_map(pairs: Vec<(&str, BoltType)>) -> BoltType {
-    let map: BoltMap = pairs
-        .into_iter()
-        .map(|(k, v)| (BoltString::from(k), v))
-        .collect();
-    BoltType::Map(map)
-}
 
 // ---------------------------------------------------------------------------
 // Input types

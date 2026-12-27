@@ -1,6 +1,6 @@
 use anyhow::{Context, Result};
-use neo4rs::{ConfigBuilder, Graph};
-use std::{sync::Arc, time::Duration};
+use neo4rs::{BoltMap, BoltString, BoltType, ConfigBuilder, Graph};
+use std::sync::Arc;
 use tokio_retry::{Retry, strategy::ExponentialBackoff};
 
 // Db is a cloneable, thread-safe handle to the Neo4j connection pool.
@@ -65,4 +65,13 @@ pub async fn connect(uri: &str, user: &str, password: &str, database: &str) -> R
     tracing::info!(attempt, uri, "connection succeeded");
 
     Ok(graph)
+}
+
+/// Build a BoltMap from string-key / BoltType-value pairs.
+pub fn bolt_map(pairs: Vec<(&str, BoltType)>) -> BoltType {
+    let map: BoltMap = pairs
+        .into_iter()
+        .map(|(k, v)| (BoltString::from(k), v))
+        .collect();
+    BoltType::Map(map)
 }
