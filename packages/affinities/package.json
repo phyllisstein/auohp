@@ -1,0 +1,26 @@
+{
+    "version": "0.0.0",
+    "author": {
+        "email": "info@actupny.com",
+        "name": "ACT UP New York",
+        "url": "https://actupny.com"
+    },
+    "license": "AGPL-3.0-or-later",
+    "name": "@actupny/affinites-editor",
+    "files": [
+        "./pkg/auohp_affinities_bg.wasm",
+        "./pkg/auohp_affinities.js",
+        "./pkg/auohp_affinities_bg.js",
+        "./pkg/auohp_affinities.d.ts"
+    ],
+    "scripts": {
+        "build:dev": "wasm-pack build --target bundler --no-pack --no-opt --panic-unwind --dev"
+    },
+    "private": false,
+    "main": "./pkg/auohp_affinities.js",
+    "types": "./pkg/auohp_affinities.d.ts",
+    "sideEffects": [
+        "./pkg/auohp_affinities.js",
+        "./pkg/snippets/*"
+    ]
+}

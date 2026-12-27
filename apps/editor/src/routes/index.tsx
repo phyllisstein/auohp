@@ -7,9 +7,9 @@ import { ActionMenu, MenuItem } from "@react-spectrum/s2/ActionMenu";
 import { StatusLight } from "@react-spectrum/s2/StatusLight";
 import { style } from "@react-spectrum/s2/style" with { type: "macro" };
 
-export const Route = createFileRoute("/")({ component: Home });
+export const Route = createFileRoute("/")({ component: MainPage });
 
-function Home () {
+function MainPage () {
     return (
         <main>
             <h1>Welcome to TanStack Start</h1>

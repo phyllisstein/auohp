@@ -5,8 +5,9 @@ cargo-features = ["codegen-backend"]
 resolver = "2"
 members = [
     "apps/api",
-    "packages/core",
     "apps/sidecar",
+    "packages/affinities",
+    "packages/core",
 ]
 
 [workspace.dependencies]
@@ -14,3 +15,7 @@ auohp-core = { path = "packages/core" }
 
 [profile.dev]
 codegen-backend = "cranelift"
+
+[profile.release]
+# Tell `rustc` to optimize for small code size.
+opt-level = "s"
