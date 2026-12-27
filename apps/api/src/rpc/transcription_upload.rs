@@ -1,5 +1,7 @@
+use crate::AppState;
 use crate::UPLOADS_DIRECTORY;
-use axum::extract::Multipart;
+use crate::neo4j::{Db, bolt_map};
+use axum::extract::{Multipart, State};
 use futures_util::TryStreamExt;
 use http::StatusCode;
 use std::{io, pin::pin};
@@ -7,7 +9,11 @@ use tokio::{fs::File, io::BufWriter};
 use tokio_util::io::StreamReader;
 use tracing::error;
 
-pub async fn handle(mut multipart: Multipart) -> Result<(), StatusCode> {
+pub async fn handle(State(db): State<Db>, mut multipart: Multipart) -> Result<(), StatusCode> {
+    db.run("RETURN 1")
+        .await
+        .map_err(|_| StatusCode::INTERNAL_SERVER_ERROR)?;
+
     while let Ok(Some(field)) = multipart.next_field().await {
         let file_name = if let Some(file_name) = field.file_name() {
             file_name.to_owned()
