@@ -1,2 +1,2 @@
-# `@actupny/affinity-editor`
+# `@actupny/affinities-player`
 ![](./mascot.gif)
