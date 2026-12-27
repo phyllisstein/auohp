@@ -15,14 +15,26 @@
         "build": "vite build",
         "preview": "vite preview"
     },
+    "imports": {
+        "#/*": "./src/*"
+    },
     "dependencies": {
+        "@react-spectrum/s2": "^1.9.0",
         "@suspensive/react": "^3.21.4",
         "@tanstack/react-query": "5.108.11",
         "@tanstack/react-router": "1.172.1",
         "@tanstack/react-router-ssr-query": "1.167.4",
         "@tanstack/react-start": "1.170.3",
+        "postcss-functions": "^4.0.2",
+        "postcss-import": "^17.0.1",
+        "postcss-import-ext-glob": "^2.1.1",
+        "postcss-mixins": "^12.1.2",
+        "postcss-nested": "^9.0.1",
+        "postcss-plugin": "^1.0.0",
+        "postcss-simple-vars": "^7.0.1",
         "react": "^19.3.1",
         "react-dom": "^19.3.1",
+        "sugarss": "^5.0.2",
         "unplugin-parcel-macros": "^0.2.0"
     },
     "devDependencies": {
@@ -45,6 +57,8 @@
         "gql.tada": "^1.11.7",
         "oxfmt": "^0.84.0",
         "oxlint": "^1.99.0",
+        "postcss": "^8.5.35",
+        "postcss-load-config": "^6.0.1",
         "postcss-scss": "^4.0.9",
         "postcss-styled-syntax": "^0.7.4",
         "stylelint": "^18.3.0",

@@ -61,50 +61,52 @@
         },
         "stylelint.enable": true,
         "stylelint.validate": [
-            "javascript",
-            "typescript",
-            "javascriptreact",
-            "typescriptreact",
+            "sass",
+            "scss"
         ],
+        "files.associations": {
+            "*.sss": "sass"
+        },
         "oxc.enable.oxlint": true,
         "oxc.enable.oxfmt": false,
         "oxc.fixKind": "all",
         "oxc.requireConfig": true,
         "licenser.useSingleLineStyle": false,
-        "rust-analyzer.files.exclude": [
-            "./target"
-        ],
         "[typescriptreact]": {
             "editor.formatOnSave": false,
             "editor.defaultFormatter": "oxc.oxc-vscode",
-            "editor.codeActionsOnSave": [
-                "source.fixAll.stylelint",
-                "source.fixAll.oxc"
-            ],
+            "editor.codeActionsOnSave": {
+                "source.fixAll.oxc": "always"
+            },
         },
         "[javascriptreact]": {
             "editor.formatOnSave": false,
             "editor.defaultFormatter": "oxc.oxc-vscode",
-            "editor.codeActionsOnSave": [
-                "source.fixAll.stylelint",
-                "source.fixAll.oxc"
-            ],
+            "editor.codeActionsOnSave": {
+                "source.fixAll.oxc": "always"
+            },
         },
         "[javascript]": {
             "editor.formatOnSave": false,
             "editor.defaultFormatter": "oxc.oxc-vscode",
-            "editor.codeActionsOnSave": [
-                "source.fixAll.stylelint",
-                "source.fixAll.oxc"
-            ],
+            "editor.codeActionsOnSave": {
+                "source.fixAll.oxc": "always"
+            },
         },
         "[typescript]": {
             "editor.formatOnSave": false,
             "editor.defaultFormatter": "oxc.oxc-vscode",
-            "editor.codeActionsOnSave": [
-                "source.fixAll.stylelint",
-                "source.fixAll.oxc"
-            ],
-        }
+            "editor.codeActionsOnSave": {
+                "source.fixAll.oxc": "always"
+            }
+        },
+        "[sass]": {
+            "editor.formatOnSave": false,
+            "editor.defaultFormatter": "stylelint.vscode-stylelint",
+            "editor.codeActionsOnSave": {
+                "source.fixAll.stylelint": "always"
+            }
+        },
+        "js/ts.tsdk.path": "apps/editor/node_modules/typescript"
     }
 }

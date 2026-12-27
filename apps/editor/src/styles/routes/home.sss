@@ -1,0 +1,12 @@
+@define-mixin circle $size
+  width: $size
+  height: $size
+  border-radius: 50%
+
+#home-div
+  @mixin circle 50%
+
+  font-size: 4rem
+
+  p
+    line-height: multiply(1.778, 1.25)

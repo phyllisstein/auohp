@@ -10,6 +10,10 @@ export default {
             customSyntax: "postcss-scss",
             files: ["./src/**/*.scss"],
         },
+        {
+            customSyntax: "sugarss",
+            files: ["./src/**/*.sss"],
+        },
     ],
     plugins: [
         "@stylistic/stylelint-plugin",
@@ -36,8 +40,10 @@ export default {
         "@stylistic/selector-max-empty-lines": 2,
         "@stylistic/string-quotes": "double",
 
+        "at-rule-no-unknown": null,
+        "declaration-property-value-no-unknown": null,
         "media-feature-range-notation": "prefix",
         "selector-class-pattern": null,
         "no-empty-source": null,
     },
-}
+};
