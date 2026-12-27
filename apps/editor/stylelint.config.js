@@ -10,15 +10,10 @@ export default {
             customSyntax: "postcss-scss",
             files: ["./src/**/*.scss"],
         },
-        {
-            customSyntax: "postcss-styled-syntax",
-            files: ["./src/**/*.ts", "./src/**/*.tsx"],
-        },
     ],
     plugins: [
         "@stylistic/stylelint-plugin",
         "stylelint-order",
-        "stylelint-config-rational-order/plugin",
     ],
     rules: {
         "@stylistic/no-extra-semicolons": null,
@@ -44,5 +39,5 @@ export default {
         "media-feature-range-notation": "prefix",
         "selector-class-pattern": null,
         "no-empty-source": null,
-    }
+    },
 }

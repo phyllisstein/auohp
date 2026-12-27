@@ -1,9 +1,9 @@
-import { defineConfig } from "vite"
-import { devtools } from "@tanstack/devtools-vite"
+import { defineConfig } from "vite";
+import { devtools } from "@tanstack/devtools-vite";
 
-import { tanstackStart } from "@tanstack/react-start/plugin/vite"
+import { tanstackStart } from "@tanstack/react-start/plugin/vite";
 
-import viteReact from "@vitejs/plugin-react"
+import viteReact from "@vitejs/plugin-react";
 
 const config = defineConfig({
     resolve: { tsconfigPaths: true },
@@ -20,7 +20,7 @@ const config = defineConfig({
             },
         }),
         viteReact(),
-  ],
+    ],
 });
 
 export default config;
