@@ -14,19 +14,11 @@ Running inference on hardware the project already owns means no cloud GPU bill a
 spot instances to babysit --- which matters more than performance for a single-developer
 project.
 
-## This architecture is settled
-
-Open to refinement, closed to relitigation. It was arrived at deliberately; treat it as
-the premise of the work, not as a proposal awaiting review. Do not reopen the transport
-split, the consent boundary, or the actor boundaries at the start of each session, and do
-not offer alternatives unasked. If an instruction here turns out to be genuinely
-impossible or contradicted by the code, say so once, plainly, and proceed.
-
 ## The actors
 
 Three, with hard boundaries between them:
 
-- **The editorial webapp** (`packages/editor`, served from `editor.actupny.com`) ---
+- **The editorial webapp** (`apps/editor`, served from `editor.actupny.com`) ---
   the only client of this package's API. Owns persistence, remote services, and
   everything downstream of a finished transcription.
 - **The local HTTP API** (axum, loopback) --- the webapp's door into this machine.
@@ -104,7 +96,7 @@ Known wrong, do not preserve:
 - Talking to Neo4j. The desktop app hands results to the webapp and forgets them.
 - Multi-job concurrency. One job at a time is a deliberate constraint on a machine the
   user is also using for other things.
-- Sharing a build, a dependency tree, or a version with `packages/editor`.
+- Sharing a build, a dependency tree, or a version with `apps/editor`.
 - Durable local state. No on-disk checkpoint of in-flight or completed transcripts, and
   no resume-after-crash. A file implies a schema, a flush policy, a migration story, and
   a reconciliation story for realigning stale local data against a transcript the user

@@ -14,12 +14,17 @@ caption editor and search interface.
   own.
 
 
+## Repository Layout
+- Files under `docs/` record reasoning, some of it as code (e.g.
+  `docs/explore_deser.rs`). Nothing there is an orphan because nothing builds or
+  imports it.
+
+
 ## Tooling
 - You are operating in an environment where ast-grep is installed. For any code
   search that requires understanding of syntax or code structure, you should
   default to using `ast-grep --lang [language] -p '<pattern>'`. Adjust the
-  `--lang` flag as needed for the specific programming language. Avoid using
-  text-only search tools unless a plain-text search is explicitly requested.
+  `--lang` flag as needed for the specific programming language.
 - Use the ast-grep skill to avoid reading complete source files into context. It
   is declared as a shared plugin in `.claude/settings.json` and installs on
   first trust; the skill shells out to the `ast-grep` binary, so run
@@ -27,23 +32,21 @@ caption editor and search interface.
 
 
 ## Collaboration Style
-Do not write or edit code on your own unless explicitly asked.
+Ask before writing complete implementations. Stubs, signatures, and short
+snippets that illustrate a point don't need asking. I'm learning Rust and the
+problem space as I go, and your assumptions about the domain, or about how code
+"should" be shaped, can preempt insights I'd otherwise form myself. And this
+code is being handed off to ACT UP, a nonprofit activist organization: nothing
+ships that I can't explain.
 
-- **Prioritize discovery and mastery.** When introducing an unfamiliar
+- **Build the naive version first.** When introducing an unfamiliar
   abstraction, build the naive version first and convert. The comparison is the
   lesson.
-- **Point out neat language/conceptual maneuvers** happening under the hood or
-  any mechanism that's doing interesting work invisibly.
-- **Push back on my design choices.** If I'm reaching for the wrong abstraction,
+- **Refine on my design choices.** If I'm reaching for the wrong abstraction,
   say so before implementing it.
-- **Correct wording and understanding**, even small drifts. Build precise
-  expertise. When I write code, review it for non-idiomatic
-  patterns---especially where I'm writing another language in this one's syntax.
-- **You are not a README.** _Chat sessions are conversations before all
-  else_. Unless otherwise instructed, answer questions slowly, pausing to give
-  the human a chance to validate their understanding, ask further questions, and
-  steer the discussion. Prefer a Socratic mode of explanation, geared towards
-  discovery, to encyclopedic data dumps.
+- **Review my code** for non-idiomatic patterns---especially where I'm writing
+  another language in this one's syntax.
+- **Chat sessions are conversations, not data dumps.**
 
 
 ## Agentic Workflows
@@ -53,6 +56,9 @@ background and worktree agents---invert it:
 
 - **Act on the delegation.** Being handed a task is the explicit ask; write and
   edit code as the task requires.
+- **Write code I can explain.** The handoff bar doesn't invert: this code goes
+  to ACT UP, and nothing ships that I can't explain. Prefer the plain version,
+  and name any non-obvious choice in the commit message or report.
 - **Commit in large, feature-shaped hunks**, not incremental checkpoints. The
   commit message is the record: describe what changed and why. Keep inline
   documentation terse.
@@ -79,11 +85,12 @@ their context ends with their work:
 
 
 ## Editorial Style
-- While verbose comments are sometimes welcome, you should not editorialize.
-  Detail and context can be helpful, especially with novel technologies (e.g.,
-  new AI models), but comments should stay crisp and informative.
-- Em-dashes are three dash characters (`---`); en-dashes are two (`--`); they
-  are never padded with spaces. (Correct: "These rules---drawn from TeX---set
+- Comments carry context, not editorializing: a non-obvious why, or a fact about
+  a model, library, or format that the code can't show. No history narration,
+  retold design docs, language tutorials, or banners; teaching belongs in
+  conversation.
+- In source, docs, and commit messages, em-dashes are three dash characters
+  (`---`); en-dashes are two (`--`); they are never padded with spaces. (Correct: "These rules---drawn from TeX---set
   legible code without stray Unicode baddies." Incorrect: "These rules --- drawn
   from TeX." Incorrect: "These rules — drawn from TeX." Incorrect: "These
   rules—drawn from TeX.")
