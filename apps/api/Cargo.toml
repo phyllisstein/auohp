@@ -32,7 +32,7 @@ futures-util = { version = "0.3", features = ["io", "sink", "std"] }
 
 # HTTP framework --- axum is built on top of Tower middleware by the Tokio team.
 # It uses type-safe extractors and composes well with the rest of this stack.
-axum = { version = "0.8", features = ["multipart"] }
+axum = { version = "0.8", features = ["multipart", "macros"] }
 tower = { version = "0.5.3" }
 tower-http = { version = "0.7", features = ["trace", "cors"] }
 http = "1.5"

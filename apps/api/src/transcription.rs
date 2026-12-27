@@ -8,16 +8,16 @@ use office_oxide::{
     ir::{Element, InlineContent},
 };
 use roman_numerals_rs::RomanNumeral;
-use serde::Serialize;
+use serde::{Deserialize, Serialize};
 
-#[derive(Serialize, Debug)]
+#[derive(Serialize, Debug, Deserialize)]
 pub enum TranscriptionArtifact {
     PDF,
     Word,
     Whisper,
 }
 
-#[derive(Serialize, Debug)]
+#[derive(Serialize, Debug, Deserialize)]
 pub struct Transcription {
     pub kind: TranscriptionArtifact,
     pub filename: String,
@@ -25,13 +25,13 @@ pub struct Transcription {
     pub timings: Vec<Timing>,
 }
 
-#[derive(Serialize, Debug)]
+#[derive(Serialize, Debug, Deserialize)]
 pub struct Statement {
     pub text: String,
     pub index: usize,
 }
 
-#[derive(Debug, Serialize)]
+#[derive(Debug, Serialize, Deserialize)]
 pub struct Timing {
     pub tape_number: Option<usize>,
     pub index: usize,
