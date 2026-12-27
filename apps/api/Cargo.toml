@@ -82,3 +82,9 @@ rustls = { version = "0.23", features = ["aws-lc-rs"] }
 md5 = "0.8"
 rand = "0.10"
 asserting = "0.17.0"
+
+office_oxide = "0.1.17"
+lazy-regex = "3.6.2"
+
+clap = "4.6.10"
+roman-numerals-rs = "4.1.0"

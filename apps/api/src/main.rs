@@ -3,6 +3,7 @@ mod captions;
 mod graphql;
 mod jobs;
 mod neo4j;
+mod transcription;
 mod uid;
 use anyhow::Result;
 use async_graphql::http::GraphiQLSource;
