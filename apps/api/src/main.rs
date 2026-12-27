@@ -2,6 +2,7 @@ mod captions;
 mod graphql;
 mod jobs;
 mod neo4j;
+mod rpc;
 mod transcription;
 mod uid;
 
@@ -10,28 +11,24 @@ use async_graphql::http::GraphiQLSource;
 use async_graphql_axum::{GraphQLRequest, GraphQLResponse};
 use auohp_core::embeddings::{Embedder, EmbedderHandle};
 use axum::{
-    BoxError, Router,
-    extract::{DefaultBodyLimit, Multipart, Path, State},
+    Router,
+    extract::{DefaultBodyLimit, Path, State},
     http::header,
     response::{Html, IntoResponse},
-    routing::{get, post},
+    routing::get,
 };
-use futures_util::{Stream, TryStreamExt};
 use http::StatusCode;
 use rustls::crypto::{CryptoProvider, aws_lc_rs};
 use std::sync::Arc;
 use std::time::Duration;
-use std::{io, pin::pin};
 use tokio::signal::unix::{SignalKind, signal};
 use tokio::sync::oneshot;
-use tokio::{fs::File, io::BufWriter};
-use tokio_util::io::StreamReader;
 use tower::ServiceBuilder;
 use tower_http::{cors::CorsLayer, trace::TraceLayer};
 use tracing::{error, info};
 use tracing_subscriber::{EnvFilter, layer::SubscriberExt, util::SubscriberInitExt};
 
-const UPLOADS_DIRECTORY: &str = "assets/uploads";
+pub const UPLOADS_DIRECTORY: &str = "assets/uploads";
 
 // The GraphQL handler receives two arguments:
 //
@@ -160,7 +157,7 @@ async fn main() -> Result<()> {
                     }
                 }),
             )
-            .route("/upload-transcription", post(handle_upload_transcription))
+            .nest("/rpc", rpc::router())
             // GET  /graphql --> serves the GraphiQL interactive IDE, so you can
             //                  explore the schema and test queries from a browser.
             // POST /graphql --> the actual GraphQL execution endpoint.
@@ -226,35 +223,4 @@ async fn shutdown_signal() {
         _ = terminate.recv() => "SIGTERM",
     };
     info!("received {name}; draining HTTP connections");
-}
-
-async fn handle_upload_transcription(mut multipart: Multipart) -> Result<(), StatusCode> {
-    while let Ok(Some(field)) = multipart.next_field().await {
-        let file_name = if let Some(file_name) = field.file_name() {
-            file_name.to_owned()
-        } else {
-            continue;
-        };
-
-        let body_with_io_error = field.map_err(io::Error::other);
-        let mut body_reader = pin!(StreamReader::new(body_with_io_error));
-
-        let path = std::path::Path::new(UPLOADS_DIRECTORY).join(&file_name);
-        let mut file = BufWriter::new(File::create(&path).await.map_err(|e| {
-            error!(file_name = %file_name, error = %e, "failed to create file");
-            StatusCode::INTERNAL_SERVER_ERROR
-        })?);
-        let mut file = tokio::fs::File::create(&path).await.map_err(|e| {
-            error!(file_name = %file_name, error = %e, "failed to create file");
-            StatusCode::INTERNAL_SERVER_ERROR
-        })?;
-        tokio::io::copy(&mut body_reader, &mut file)
-            .await
-            .map_err(|e| {
-                error!(file_name = %file_name, error = %e, "failed to write file");
-                StatusCode::INTERNAL_SERVER_ERROR
-            })?;
-    }
-
-    Ok(())
 }
