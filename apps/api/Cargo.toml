@@ -27,10 +27,12 @@ auohp-core = { workspace = true }
 # so we don't have to add individual features as they're needed.
 tokio = { version = "1", features = ["full"] }
 tokio-retry = "0.3"
+tokio-util = { version = "0.7", features = ["io"] }
+futures-util = { version = "0.3", features = ["io", "sink", "std"] }
 
 # HTTP framework --- axum is built on top of Tower middleware by the Tokio team.
 # It uses type-safe extractors and composes well with the rest of this stack.
-axum = "0.8"
+axum = { version = "0.8", features = ["multipart"] }
 tower = { version = "0.5.3" }
 tower-http = { version = "0.7", features = ["trace", "cors"] }
 http = "1.5"
