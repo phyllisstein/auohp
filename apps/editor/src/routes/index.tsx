@@ -1,8 +1,9 @@
 import "#/styles/routes/home.sss";
 import styles from "#/styles/routes/modules.module.sss";
+import { greet } from "@actupny/affinites-editor";
 
 import { createFileRoute } from "@tanstack/react-router";
-import { Card, CardPreview, Image, Content, Text, Footer } from "@react-spectrum/s2/Card";
+import { Card, Content, Text, Footer } from "@react-spectrum/s2/Card";
 import { ActionMenu, MenuItem } from "@react-spectrum/s2/ActionMenu";
 import { StatusLight } from "@react-spectrum/s2/StatusLight";
 import { style } from "@react-spectrum/s2/style" with { type: "macro" };
@@ -20,17 +21,15 @@ function MainPage () {
             </div>
 
             <Card>
-                <CardPreview>
-                    <Image src="" />
-                </CardPreview>
                 <Content>
-                    <Text slot="title">Card title</Text>
+                    <Text slot="title">5 Reasons Drinking Milk on the Toilet Is Kind Of A Game Changer</Text>
                     <ActionMenu>
-                        <MenuItem>Edit</MenuItem>
-                        <MenuItem>Share</MenuItem>
-                        <MenuItem>Delete</MenuItem>
+                        <MenuItem onPress={ () => greet("her") }>Ann</MenuItem>
                     </ActionMenu>
-                    <Text slot="description">Card description. Give a concise overview of the context or functionality that's mentioned in the card title.</Text>
+                    <Text slot="description">
+                        I spend so much time making sweet love on my wife that
+                        it's hard to hear anything over the clatter of her breasts.
+                    </Text>
                 </Content>
                 <Footer>
                     <StatusLight size="S" variant="positive">Published</StatusLight>
