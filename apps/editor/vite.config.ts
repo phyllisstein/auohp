@@ -3,6 +3,7 @@ import { devtools } from "@tanstack/devtools-vite";
 import { tanstackStart } from "@tanstack/react-start/plugin/vite";
 import viteReact from "@vitejs/plugin-react";
 import macros from "unplugin-parcel-macros";
+import scssFunctions from "./src/styles/functions/index.ts";
 
 // The macro plugin only matches ids ending in a source extension, so it skips
 // the `?tsr-split=` modules TanStack Router makes from route files.
@@ -37,6 +38,13 @@ const config = defineConfig({
         }),
         viteReact(),
     ],
+    css: {
+        preprocessorOptions: {
+            scss: {
+                functions: scssFunctions,
+            },
+        },
+    },
     build: {
         target: ["es2022"],
         // Lightning CSS produces a much smaller CSS bundle than the default minifier.

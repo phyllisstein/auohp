@@ -1,5 +1,4 @@
-import "#/styles/routes/home.sss";
-import styles from "#/styles/routes/modules.module.sss";
+import styles from "#/styles/routes/modules.module.scss";
 import { greet } from "@actupny/affinites-editor";
 
 import { createFileRoute } from "@tanstack/react-router";

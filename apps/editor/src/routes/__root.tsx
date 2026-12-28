@@ -1,4 +1,5 @@
 import "@react-spectrum/s2/page.css";
+import "#/styles/index.scss";
 
 import {
     HeadContent,

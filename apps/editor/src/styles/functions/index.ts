@@ -1,1 +1,5 @@
-export { multiply } from "./multiply";
+import multiply from "./multiply.ts";
+
+export default {
+    ...multiply,
+};
