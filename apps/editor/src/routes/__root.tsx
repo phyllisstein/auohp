@@ -1,5 +1,5 @@
 import "@react-spectrum/s2/page.css";
-import "#/styles/index.scss";
+import "#/styles/body.scss";
 
 import {
     HeadContent,
@@ -27,37 +27,21 @@ declare module "@react-spectrum/s2/Provider" {
 
 export const Route = createRootRoute({
     component: () => {
-        const router = useRouter();
-
         return (
-            <Provider
-                background="base"
-                router={{
-                    navigate: (href, opts) => {
-                        if (typeof href === "string") return;
-                        console.log("Navigating with href:", href, "and opts:", opts);
-                        return router.navigate({ ...href, ...opts });
-                    },
-                    useHref: href => {
-                        if (typeof href === "string") return href;
-                        return router.buildLocation(href).href;
-                    },
-                }}>
-                <ErrorBoundary
-                    fallback={
-                        ({ error, reset }) => {
-                            console.error("Error occurred: %o", error);
-                            return (
-                                <div>
-                                    <div>Error: { error.message }</div>
-                                    <button onClick={ reset }>Retry</button>
-                                </div>
-                            );
-                        }
-                    }>
-                    <Outlet />
-                </ErrorBoundary>
-            </Provider>
+            <ErrorBoundary
+                fallback={
+                    ({ error, reset }) => {
+                        console.error("Error occurred: %o", error);
+                        return (
+                            <div>
+                                <div>Error: { error.message }</div>
+                                <button onClick={ reset }>Retry</button>
+                            </div>
+                        );
+                    }
+                }>
+                <Outlet />
+            </ErrorBoundary>
         );
     },
     shellComponent: RootDocument,
@@ -71,6 +55,7 @@ export const Route = createRootRoute({
 });
 
 function RootDocument ({ children }: { children: React.ReactNode }) {
+    const router = useRouter();
     return (
         <html lang="en">
             <head>
@@ -95,7 +80,21 @@ function RootDocument ({ children }: { children: React.ReactNode }) {
                             render: <RouteNavigationPanel />,
                         },
                     ] } />
-                { children }
+                <Provider
+                    background="layer-1"
+                    router={{
+                        navigate: (href, opts) => {
+                            if (typeof href === "string") return;
+                            console.log("Navigating with href:", href, "and opts:", opts);
+                            return router.navigate({ ...href, ...opts });
+                        },
+                        useHref: href => {
+                            if (typeof href === "string") return href;
+                            return router.buildLocation(href).href;
+                        },
+                    }}>
+                    { children }
+                </Provider>
                 <Scripts />
             </body>
         </html>
