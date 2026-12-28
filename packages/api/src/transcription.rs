@@ -21,12 +21,12 @@ pub enum TranscriptionArtifact {
 pub struct Transcription {
     pub kind: TranscriptionArtifact,
     pub filename: String,
-    pub statements: Vec<Statement>,
+    pub paragraphs: Vec<Paragraph>,
     pub timings: Vec<Timing>,
 }
 
 #[derive(Serialize, Debug, Deserialize)]
-pub struct Statement {
+pub struct Paragraph {
     pub text: String,
     pub index: usize,
 }
@@ -43,7 +43,7 @@ pub fn parse_word_transcription(document: &Document) -> Result<Transcription> {
     // TODO: True of #026; check against others.
     let body_section = contents.sections.get(1).context("")?;
 
-    let mut statements: Vec<Statement> = Vec::new();
+    let mut paragraphs: Vec<Paragraph> = Vec::new();
     let mut timings: Vec<Timing> = Vec::new();
     for (idx, element) in body_section.elements.iter().enumerate() {
         if let Element::Paragraph(graf_el) = element {
@@ -55,7 +55,7 @@ pub fn parse_word_transcription(document: &Document) -> Result<Transcription> {
                 }
             }
 
-            statements.push(Statement { text, index: idx });
+            paragraphs.push(Paragraph { text, index: idx });
         }
 
         if let Element::TextBox(box_el) = element {
@@ -94,7 +94,7 @@ pub fn parse_word_transcription(document: &Document) -> Result<Transcription> {
     Ok(Transcription {
         kind: TranscriptionArtifact::Word,
         filename: "026.doc".into(),
-        statements,
+        paragraphs,
         timings,
     })
 }
