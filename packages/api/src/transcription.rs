@@ -1,6 +1,7 @@
 use std::str::FromStr;
 
 use anyhow::{Context, Result};
+use chrono::{DateTime, Utc};
 use lazy_regex::{regex_captures, regex_switch};
 use office_oxide::{
     Document,
@@ -13,7 +14,11 @@ use serde::{Deserialize, Serialize};
 #[derive(Serialize, Debug, Deserialize)]
 pub enum TranscriptionArtifact {
     PDF,
-    Word,
+    Word {
+        pub created: DateTime<Utc>,
+        pub modified: DateTime<Utc>,
+        pub filename: String,
+    },
     Whisper,
 }
 
@@ -36,6 +41,17 @@ pub struct Timing {
     pub tape_number: Option<usize>,
     pub index: usize,
     pub start_time: Option<f64>,
+}
+
+pub struct InterviewMetadata {
+    pub interviewer: String,
+    pub narrator: String,
+    pub date: Option<DateTime<Utc>>,
+    pub nunber: Option<i32>,
+}
+
+pub fn extract_cover_metadata(document: &Document) {
+    todo!()
 }
 
 pub fn parse_word_transcription(document: &Document) -> Result<Transcription> {
