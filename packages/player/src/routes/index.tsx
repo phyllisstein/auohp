@@ -1,4 +1,3 @@
-import styles from "#/styles/routes/modules.module.scss";
 import { greet } from "@actupny/affinites-editor";
 
 import { createFileRoute } from "@tanstack/react-router";
@@ -14,7 +13,7 @@ function MainPage () {
         <main>
             <h1>Welcome to TanStack Start</h1>
             <div id="home-div" className={ style({ backgroundColor: "red-400", color: "white" }) }>
-                <p className={ styles.monopar }>
+                <p>
                     Edit <code>src/routes/index.tsx</code> to get started.
                 </p>
             </div>

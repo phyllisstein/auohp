@@ -4,10 +4,10 @@ cargo-features = ["codegen-backend"]
 [workspace]
 resolver = "2"
 members = [
-    "apps/api",
-    "apps/sidecar",
     "packages/affinities",
+    "packages/api",
     "packages/core",
+    "packages/sidecar",
 ]
 
 [workspace.dependencies]
