@@ -54,7 +54,7 @@ pub struct Statement {
     pub uid: String,
     pub text: String,
     /// The person who said this (via `:SAYS`).
-    pub person: Option<Person>,
+    pub narrator: Option<Person>,
     /// Seconds from start of recording. Null for non-media statements
     /// (e.g. broadsheet text).
     pub start_time: Option<f64>,

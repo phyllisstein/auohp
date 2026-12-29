@@ -80,7 +80,7 @@ impl Search {
                 statement: Statement {
                     uid: statement_node.uid,
                     text: statement_node.text,
-                    person: Some(person),
+                    narrator: Some(person),
                     start_time: Some(span.get("startTime")?),
                     end_time: Some(span.get("endTime")?),
                     words: statement_node.words,
@@ -148,7 +148,7 @@ impl Search {
                 statement: Statement {
                     uid: sn.uid,
                     text: sn.text,
-                    person: Some(person),
+                    narrator: Some(person),
                     start_time: span.get("startTime")?,
                     end_time: span.get("endTime")?,
                     words: sn.words,

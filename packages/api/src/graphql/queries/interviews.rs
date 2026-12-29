@@ -85,7 +85,7 @@ impl Interview {
             statements.push(Statement {
                 uid: statement_node.uid,
                 text: statement_node.text,
-                person: Some(person),
+                narrator: Some(person),
                 start_time: Some(span.get("startTime")?),
                 end_time: Some(span.get("endTime")?),
                 words: statement_node.words,

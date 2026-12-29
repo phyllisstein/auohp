@@ -107,7 +107,7 @@ pub async fn edit_statement(
         statement: Statement {
             uid: statement_node.uid,
             text: statement_node.text,
-            person: None,
+            narrator: None,
             start_time: span.get("startTime")?,
             end_time: span.get("endTime")?,
             words: None,

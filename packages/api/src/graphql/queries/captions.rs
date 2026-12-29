@@ -56,7 +56,7 @@ impl Captions {
             Statement {
                 uid: sn.uid,
                 text: sn.text,
-                person: None,
+                narrator: None,
                 start_time,
                 end_time,
                 words: None,
