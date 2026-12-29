@@ -130,9 +130,8 @@ impl Search {
                 query(include_str!("./wrrf-search.cypher"))
                     .param("query", texts.clone().join(" "))
                     .param("queryVector", vector_bolt)
-                    .param("finalK", 50)
-                    .param("sourceK", 100)
-                    .param("limit", limit),
+                    .param("finalK", limit)
+                    .param("sourceK", 100),
             )
             .await?;
 
@@ -140,15 +139,20 @@ impl Search {
 
         while let Some(row) = stream.next().await? {
             let interview = row.get::<Interview>("interview")?;
-            let person = row.get::<Person>("person")?;
             let span: neo4rs::Relation = row.get("span")?;
             let sn = row.get::<StatementNode>("statement")?;
+
+            // FIXME: This is queried along the
+            // (:Interview)-[:INTERVIEWS]->(:Person)
+            // walk. It ignores diarization turns and statement-level speaker
+            // attribution.
+            let narrator = row.get::<Person>("narrator")?;
 
             hits.push(SearchHit {
                 statement: Statement {
                     uid: sn.uid,
                     text: sn.text,
-                    narrator: Some(person),
+                    narrator: Some(narrator),
                     start_time: span.get("startTime")?,
                     end_time: span.get("endTime")?,
                     words: sn.words,
