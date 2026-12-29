@@ -9,8 +9,8 @@
 
 use anyhow::Result;
 use auohp_core::transcription::{self, TranscribeConfig, TranscriptionResult};
-use chrono::Utc;
 use clap::Parser;
+use jiff::{Timestamp, Unit, tz::TimeZone as Z};
 use serde_json::json;
 use std::{fs::File, io::Write, path::PathBuf, process::Command};
 use tokio::task;
@@ -65,7 +65,10 @@ async fn main() -> Result<()> {
     .trim()
     .into();
 
-    let run_start = Utc::now();
+    let run_start = Timestamp::now()
+        .to_zoned_datetime(Z::UTC)
+        .round(Unit::Second)?
+        .to_string();
 
     let cli = Cli::parse();
 
@@ -100,14 +103,13 @@ async fn main() -> Result<()> {
         if p_fn.exists() && !cli.force {
             println!(
                 "[{:?}] {:?}\tskipping ({:?} exists)",
-                Utc::now(),
-                p_label,
-                p_fn
+                run_start, p_label, p_fn
             );
             continue;
         }
 
-        println!("[{:?}] {:?}\ttranscribing", Utc::now(), p_label);
+        println!("[{:?}] {:?}\ttranscribing", run_start, p_label);
+        let t_start = run_start.clone();
         let transcription_output = task::spawn_blocking(move || {
             let transcription = transcription::run_with(&p, &p_cfg).unwrap();
             let results = json!({
@@ -115,7 +117,7 @@ async fn main() -> Result<()> {
                 "run": {
                     "config": p_cfg,
                     "gitHash": p_hsh,
-                    "start": run_start,
+                    "start": t_start,
                     "source": &p.file_name().unwrap().to_string_lossy(),
                 },
             });
@@ -123,7 +125,7 @@ async fn main() -> Result<()> {
             serde_json::to_string_pretty(&results).unwrap()
         })
         .await?;
-        println!("[{:?}] {:?}\tsaving", Utc::now(), p_label);
+        println!("[{:?}] {:?}\tsaving", run_start, p_label);
 
         let mut file = File::create(p_fn)?;
         file.write_all(transcription_output.as_bytes())?;

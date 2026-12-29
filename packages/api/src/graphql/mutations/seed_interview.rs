@@ -357,7 +357,7 @@ pub async fn seed_interview(
         interview: Interview {
             uid: interview_uid,
             number: input.number,
-            date: input.date.parse()?,
+            date: input.date,
         },
         statement_count: segments.len() as i64,
         transcript_uid,

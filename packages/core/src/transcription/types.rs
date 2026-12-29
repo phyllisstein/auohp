@@ -1,5 +1,5 @@
 use super::{SEGMENTATION_MODEL_FILE, VAD_MODEL_FILE, WHISPER_MODEL_FILE};
-use chrono::{DateTime, Utc};
+use jiff::{Timestamp, ZonedDateTime, tz::TimeZone as Z};
 use serde::{Deserialize, Serialize};
 use std::collections::HashSet;
 
@@ -33,7 +33,7 @@ pub struct Segment {
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct TranscriptionResult {
     pub segments: Vec<Segment>,
-    pub created: DateTime<Utc>,
+    pub created: ZonedDateTime,
     pub speakers: Option<Vec<String>>,
     pub models: Option<ModelConfig>,
 }
@@ -47,10 +47,12 @@ impl TranscriptionResult {
             .into_iter()
             .collect();
 
+        let created = Timestamp::now().to_zoned_datetime(Z::UTC);
+
         TranscriptionResult {
             segments,
             speakers: Some(speakers),
-            created: Utc::now(),
+            created,
             models: Some(ModelConfig {
                 segmentation_model: SEGMENTATION_MODEL_FILE.into(),
                 vad_model: VAD_MODEL_FILE.into(),

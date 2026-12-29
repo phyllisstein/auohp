@@ -1,7 +1,7 @@
 use crate::graphql::nodes::{Person, Statement, StatementNode, Transcript, Video};
 use crate::neo4j::Db;
 use async_graphql::{Context, Error, Object};
-use chrono::NaiveDate;
+use jiff::ZonedDateTime;
 use neo4rs::query;
 use serde::Deserialize;
 
@@ -9,7 +9,7 @@ use serde::Deserialize;
 pub struct Interview {
     pub number: i64,
     pub uid: String,
-    pub date: NaiveDate,
+    pub date: String,
 }
 
 #[Object]
@@ -41,10 +41,6 @@ impl Interview {
                 "could not find narrator for interview",
             ))
         }
-    }
-
-    fn date(&self) -> &NaiveDate {
-        &self.date
     }
 
     fn number(&self) -> i64 {

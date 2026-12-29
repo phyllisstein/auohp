@@ -17,7 +17,6 @@ use anyhow::{Context, Result};
 use apalis::prelude::*;
 use apalis_sqlite::{Config, SqliteConnectOptions, SqlitePool, SqliteStorage};
 use auohp_core::embeddings::EmbedderHandle;
-use chrono::{DateTime, FixedOffset};
 use neo4rs::{BoltType, query};
 use serde::{Deserialize, Serialize};
 use std::collections::HashMap;
@@ -25,6 +24,10 @@ use std::sync::Arc;
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::time::Duration;
 use tokio::sync::oneshot;
+
+// FIXME: Replace with jiff after implementing `jiff::ZonedDateTime` for
+// `neo4rs::BoltType`.
+use chrono::{DateTime, FixedOffset};
 
 const GIT_HASH: &str = env!("AUOHP_GIT_HASH");
 
