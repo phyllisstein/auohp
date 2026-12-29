@@ -14,11 +14,7 @@ use serde::{Deserialize, Serialize};
 #[derive(Serialize, Debug, Deserialize)]
 pub enum TranscriptionArtifact {
     PDF,
-    Word {
-        pub created: DateTime<Utc>,
-        pub modified: DateTime<Utc>,
-        pub filename: String,
-    },
+    Word,
     Whisper,
 }
 
