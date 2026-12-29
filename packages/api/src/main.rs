@@ -51,6 +51,7 @@ async fn graphql_handler(
 pub struct AppState {
     pub db: Arc<Graph>,
     pub schema: graphql::AppSchema,
+    pub queue: jobs::Queue,
 }
 
 impl FromRef<AppState> for Arc<Graph> {
@@ -62,6 +63,12 @@ impl FromRef<AppState> for Arc<Graph> {
 impl FromRef<AppState> for graphql::AppSchema {
     fn from_ref(input: &AppState) -> Self {
         input.schema.clone()
+    }
+}
+
+impl FromRef<AppState> for jobs::Queue {
+    fn from_ref(input: &AppState) -> Self {
+        input.queue.clone()
     }
 }
 
@@ -153,10 +160,11 @@ async fn main() -> Result<()> {
 
     let captions_db = Arc::clone(&db);
     let schema_db = Arc::clone(&db);
-    let schema = graphql::build_schema(schema_db, embed_handler, queue);
+    let schema = graphql::build_schema(schema_db, embed_handler, queue.clone());
     let state = AppState {
         schema,
         db: Arc::clone(&db),
+        queue: queue.clone(),
     };
 
     tokio::fs::create_dir_all(UPLOADS_DIRECTORY)
