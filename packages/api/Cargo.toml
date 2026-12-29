@@ -66,7 +66,9 @@ neo4rs = { version = "0.9.0-rc.10" }
 serde = { version = "1", features = ["derive", "alloc"] }
 serde_json = "1"
 
-# Date handling --- chrono is deprecated in favor of jiff (see chronotope/chrono#1768).
+# Date handling --- chrono is deprecated in favor of jiff
+# (chronotope/chrono#1768) but still used in `jobs.rs` for now. Remove after
+# implementing `jiff::ZonedDateTime` for `neo4rs::BoltType`.
 chrono = { version = "0.4", features = ["serde"] }
 jiff = { version = "1", features = ["serde"] }
 

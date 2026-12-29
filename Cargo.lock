@@ -642,7 +642,6 @@ dependencies = [
  "anyhow",
  "asserting",
  "audioadapter-buffers",
- "chrono",
  "clap",
  "cruet",
  "jiff 1.1.1",
