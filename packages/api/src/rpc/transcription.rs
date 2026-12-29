@@ -29,7 +29,7 @@ pub struct UploadResponse {
 }
 
 #[axum::debug_handler]
-pub async fn handle(
+pub async fn upload_transcription(
     State(db): State<Db>,
     mut multipart: Multipart,
 ) -> Result<Json<UploadResponse>, RpcError> {
