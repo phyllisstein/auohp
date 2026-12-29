@@ -1,5 +1,6 @@
 mod error;
 mod queue;
+mod search;
 mod transcription;
 
 use crate::AppState;
