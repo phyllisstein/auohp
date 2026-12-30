@@ -22,7 +22,7 @@ function MainPage () {
                 <Content>
                     <Text slot="title">5 Reasons Drinking Milk on the Toilet Is Kind Of A Game Changer</Text>
                     <ActionMenu>
-                        <MenuItem onPress={ () => greet("her") }>Ann</MenuItem>
+                        <MenuItem onPress={ () => greet("her", 0) }>Ann</MenuItem>
                     </ActionMenu>
                     <Text slot="description">
                         I spend so much time making sweet love on my wife that

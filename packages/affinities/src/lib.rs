@@ -8,7 +8,9 @@ extern "C" {
 }
 
 #[wasm_bindgen]
-pub fn greet(msg: &str) {
-    let msg = msg.to_uppercase();
-    alert(&format!("Hello! {msg} affinities from Wasm!"));
+pub fn greet(msg: &str, affinity_count: usize) {
+    let msg = msg.to_ascii_uppercase();
+    alert(&format!(
+        "Hello! {msg} {affinity_count} affinities, elected from Wasm!"
+    ));
 }

@@ -12,7 +12,7 @@ services:
       RUSTFLAGS: "-Ctarget-feature=+fp16 -Awarnings"
       HTTPS_METHOD: nohttps
       VIRTUAL_HOST_MULTIPORTS: |-
-        editor${HOST_TAG-}.auohp.localhost:
+        player${HOST_TAG-}.auohp.localhost:
           "/":
             port: "3030"
         api${HOST_TAG-}.auohp.localhost:
@@ -20,7 +20,7 @@ services:
             port: "6060"
     extra_hosts:
       - "api${HOST_TAG-}.auohp.localhost:host-gateway"
-      - "editor${HOST_TAG-}.auohp.localhost:host-gateway"
+      - "player${HOST_TAG-}.auohp.localhost:host-gateway"
     expose:
       - "3030"
       - "6060"
@@ -50,7 +50,7 @@ services:
     image: neo4j:2026.09-enterprise
     environment:
       NEO4J_ACCEPT_LICENSE_AGREEMENT: "yes"
-      NEO4J_AUTH: neo4j/auohp
+      NEO4J_AUTH: neo4j/auohpauohp
       NEO4J_PLUGINS: '["apoc", "genai"]'
       NEO4J_server_default__listen__address: "0.0.0.0"
       NEO4J_server_jvm_additional: -Dapoc.ttl.enabled=true --add-modules=jdk.incubator.vector

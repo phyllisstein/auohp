@@ -9,7 +9,7 @@
                 "anyof",
                 [
                     "dirname",
-                    "apps/api"
+                    "packages/api"
                 ],
                 [
                     "dirname",
@@ -25,10 +25,13 @@
                 [
                     "name",
                     [
-                        ".env",
                         "Cargo.toml",
                         "Cargo.lock"
                     ]
+                ],
+                [
+                    "match",
+                    "*.env*"
                 ]
             ]
         ],

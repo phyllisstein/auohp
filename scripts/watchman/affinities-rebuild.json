@@ -1,0 +1,44 @@
+[
+    "trigger",
+    "/app",
+    {
+        "name": "affinities-rebuild",
+        "expression": [
+            "allof",
+            [
+                "anyof",
+                [
+                    "dirname",
+                    "packages/affinities"
+                ],
+                [
+                    "dirname",
+                    "packages/core"
+                ]
+            ],
+            [
+                "anyof",
+                [
+                    "match",
+                    "*.rs"
+                ],
+                [
+                    "name",
+                    [
+                        "Cargo.toml",
+                        "Cargo.lock"
+                    ]
+                ],
+                [
+                    "match",
+                    "*.env*"
+                ]
+            ]
+        ],
+        "command": [
+            "/app/scripts/watchman/develop.sh",
+            "affinities"
+        ],
+        "append_files": false
+    }
+]

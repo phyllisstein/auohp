@@ -12,7 +12,7 @@
         ],
         "command": [
             "/app/scripts/watchman/develop.sh",
-            "yarn"
+            "pnpm"
         ],
         "append_files": false
     }

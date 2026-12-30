@@ -101,25 +101,43 @@ stop_service() {
     fi
 }
 
-restart_editor() {
-    pushd apps/editor >/dev/null
+restart_player() {
+    pushd packages/player >/dev/null
 
-    echo "Terminate existing editor..."
-    stop_service editor
+    echo "Terminate existing player..."
+    stop_service player
 
-    echo "Starting editor development server..."
-    start_service editor pnpm run dev
+    echo "Starting player development server..."
+    start_service player pnpm run dev
 
     popd >/dev/null
 }
 
 restart_api() {
-    echo "Terminate existing API..."
+    echo "Terminate existing API development server..."
     stop_service api
 
     echo "Starting API development server..."
     ./scripts/download-models.py
     start_service api cargo run --package auohp-api --bin auohp-api
+}
+
+pnpm_install() {
+    echo "Terminate existing install..."
+    stop_service pnpm
+
+    echo "Running pnpm install..."
+    run_service pnpm pnpm install
+}
+
+rebuild_affinities() {
+    pushd packages/affinities >/dev/null
+
+    echo "Rebuilding affinities..."
+    stop_service affinities
+    start_service affinities wasm-pack build --target bundler --no-pack --no-opt --panic-unwind --dev
+
+    popd >/dev/null
 }
 
 configure_watches() {
@@ -139,22 +157,13 @@ watch_watchman() {
     # As PID 1, bash receives `docker stop`'s SIGTERM only if it traps it, and
     # the services sit in their own sessions, so nothing else would forward it.
     # Traps fire during `wait` but not during a foreground command, hence `&`.
-    trap 'stop_service api; stop_service editor; exit 0' TERM INT
+    trap 'stop_service api; stop_service editor; stop_service pnpm; exit 0' TERM INT
     tail -f /usr/local/var/run/watchman/root-state/log &
     wait $!
 }
-
-pnpm_install() {
-    echo "Terminate existing install..."
-    stop_service pnpm
-
-    echo "Running pnpm install..."
-    run_service pnpm pnpm install
-}
-
-
+set -x
 [[ -e "/run/secrets/environment" ]] || { echo "Missing secret environment file." && exit 0; }
-source /run/secrets/environment && export NEO4J_PASSWORD NEO4J_USERNAME NEO4J_URI NEO4J_DATABASE HF_TOKEN HOST_TAG
+source /run/secrets/environment && export HOST_TAG NEO4J_DATABASE NEO4J_PASSWORD NEO4J_URI NEO4J_USERNAME VIMEO_TOKEN HF_TOKEN
 
 # Tracing is opt-in, and deliberately switched on only *after* the secret is
 # sourced. `set -x` traces the assignments inside a sourced file, so enabling it
@@ -168,10 +177,13 @@ if [[ -n "${DEVELOP_TRACE:-}" ]]; then
     set -x
 fi
 
-
 case $args in
-editor)
-    restart_editor
+affinities)
+    rebuild_affinities
+    ;;
+
+player)
+    restart_player
     ;;
 
 watch)
@@ -184,7 +196,7 @@ watches)
 
 pnpm)
     pnpm_install
-    restart_editor
+    restart_player
     ;;
 
 api)

@@ -8,7 +8,6 @@ publish = false
 
 [lib]
 crate-type = ["cdylib", "rlib"]
-target = "wasm32-unknown-unknown"
 
 [features]
 default = ["console_error_panic_hook"]

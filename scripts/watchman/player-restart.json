@@ -1,0 +1,33 @@
+[
+    "trigger",
+    "/app",
+    {
+        "name": "editor-restart",
+        "expression": [
+            "allof",
+            [
+                "dirname",
+                "packages/player"
+            ],
+            [
+                "anyof",
+                [
+                    "match",
+                    "*.env*"
+                ],
+                [
+                    "name",
+                    [
+                        "tsconfig.json",
+                        "vite.config.ts"
+                    ]
+                ]
+            ]
+        ],
+        "command": [
+            "/app/scripts/watchman/develop.sh",
+            "player"
+        ],
+        "append_files": false
+    }
+]
