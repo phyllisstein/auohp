@@ -10,7 +10,6 @@ services:
     environment:
       RUST_LOG: auohp_api=debug,auohp_core=debug,auohp_desktop=debug
       RUSTFLAGS: "-Ctarget-feature=+fp16 -Awarnings"
-      HTTPS_METHOD: nohttps
       VIRTUAL_HOST_MULTIPORTS: |-
         player${HOST_TAG-}.auohp.localhost:
           "/":
