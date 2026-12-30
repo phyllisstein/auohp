@@ -47,11 +47,14 @@ async fn graphql_handler(
     schema.execute(req.into_inner()).await.into()
 }
 
+pub type EmbedHandler = Arc<EmbedderHandle>;
+
 #[derive(Clone, FromRef)]
 pub struct AppState {
     pub db: Arc<Graph>,
     pub schema: graphql::AppSchema,
     pub queue: jobs::Queue,
+    pub embedder: EmbedHandler,
 }
 
 #[tokio::main]
@@ -142,11 +145,12 @@ async fn main() -> Result<()> {
 
     let captions_db = Arc::clone(&db);
     let schema_db = Arc::clone(&db);
-    let schema = graphql::build_schema(schema_db, embed_handler, queue.clone());
+    let schema = graphql::build_schema(schema_db, Arc::clone(&embed_handler), queue.clone());
     let state = AppState {
         schema,
         db: Arc::clone(&db),
         queue: queue.clone(),
+        embedder: Arc::clone(&embed_handler),
     };
 
     tokio::fs::create_dir_all(UPLOADS_DIRECTORY)

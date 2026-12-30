@@ -8,7 +8,7 @@
 // `auohp-core` alongside the rest of the graph model.
 
 use async_graphql::SimpleObject;
-use serde::Deserialize;
+use serde::{Deserialize, Serialize};
 
 // Each struct below mirrors one node label in the Neo4j graph. The mapping is
 // deliberately close to the graph model so that schema changes surface as
@@ -25,7 +25,7 @@ use serde::Deserialize;
 /// This is the idiomatic neo4rs pattern: return whole nodes from Cypher
 /// (`RETURN p`) rather than destructuring properties into arbitrary column
 /// aliases (`RETURN p.uid AS person_uid, p.name AS person_name`).
-#[derive(SimpleObject, Clone, Deserialize, Debug)]
+#[derive(SimpleObject, Clone, Deserialize, Debug, Serialize)]
 pub struct Person {
     pub uid: String,
     pub name: String,
@@ -49,7 +49,7 @@ pub struct StatementNode {
 
 /// Mirrors the (:Statement) node, with timing from the `:CONTAINS` edge and
 /// speaker attribution from `:SAYS`.
-#[derive(SimpleObject, Deserialize, Clone, Debug)]
+#[derive(SimpleObject, Deserialize, Clone, Debug, Serialize)]
 pub struct Statement {
     pub uid: String,
     pub text: String,

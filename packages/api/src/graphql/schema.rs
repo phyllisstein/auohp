@@ -1,5 +1,5 @@
 use super::mutations::MutationRoot;
-use super::queries::{captions, interviews, root, search};
+use super::queries::{captions, interviews, root};
 use crate::jobs;
 use crate::neo4j::Db;
 use async_graphql::{EmptySubscription, MergedObject, Schema};
@@ -11,7 +11,6 @@ pub struct Query(
     root::QueryRoot,
     captions::CaptionsQuery,
     interviews::InterviewQuery,
-    search::SearchQuery,
 );
 
 pub type AppSchema = Schema<Query, MutationRoot, EmptySubscription>;

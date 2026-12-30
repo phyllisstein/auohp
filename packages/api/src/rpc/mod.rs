@@ -13,4 +13,5 @@ pub fn router() -> Router<AppState> {
             post(transcription::upload_transcription),
         )
         .route("/enqueue-embedding-job", post(queue::enqueue_embedding_job))
+        .route("/search", post(search::execute_query))
 }
