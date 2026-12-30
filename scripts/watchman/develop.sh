@@ -161,7 +161,7 @@ watch_watchman() {
     tail -f /usr/local/var/run/watchman/root-state/log &
     wait $!
 }
-set -x
+
 [[ -e "/run/secrets/environment" ]] || { echo "Missing secret environment file." && exit 0; }
 source /run/secrets/environment && export HOST_TAG NEO4J_DATABASE NEO4J_PASSWORD NEO4J_URI NEO4J_USERNAME VIMEO_TOKEN HF_TOKEN
 
