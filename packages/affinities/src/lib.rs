@@ -27,7 +27,7 @@ pub fn greet(msg: &str, affinity_count: usize) {
 
 #[wasm_bindgen]
 pub async fn search(query: &str) -> Result<JsValue, JsError> {
-    utils::set_panic_hook();
+    utils::create_execution_context();
 
     let opts = RequestInit::new();
 
