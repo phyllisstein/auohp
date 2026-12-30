@@ -43,7 +43,7 @@ RUN mkdir -p ${CARGO_TARGET_DIR} ${CARGO_HOME} ${RUSTUP_HOME} /usr/local/var/run
         nodejs \
     && curl -fsSL https://get.pnpm.io | SHELL=bash sh - \
     && curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- --profile default -y \
-    && . "$HOME/.cargo/env" \
+    && . "${CARGO_HOME}/env" \
     && curl https://wasm-bindgen.github.io/wasm-pack/installer/init.sh -sSf | sh \
     && curl -Ls https://astral.sh/uv/install.sh | env UV_INSTALL_DIR=/usr/local/bin UV_NO_MODIFY_PATH=1 sh \
     && apt-get clean \
