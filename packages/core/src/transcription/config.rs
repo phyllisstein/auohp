@@ -137,7 +137,7 @@ impl Default for DecodeConfig {
             no_speech_thold: None,
             temperature: None,
             temperature_inc: None,
-            no_context: false,
+            no_context: true,
             suppress_nst: None,
             initial_prompt: None,
             max_len: None,
