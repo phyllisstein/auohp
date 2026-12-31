@@ -85,6 +85,7 @@ def create_download_manifest():
         rows.append({
             "id": v["uri"].rsplit("/", 1)[-1],
             "name": v["name"],
+            "stem": stem(v["name"]),
             "duration": v.get("duration"),
             "quality": dl and dl.get("quality"),
             "size": dl and dl.get("size"),
