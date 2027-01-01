@@ -95,10 +95,22 @@ pub fn transcribe(
     // no-op through `whisper_full_with_state`, so setting them would only make
     // the config look honoured when it is not. `apply_vad` above did the work.
 
+    // Percent of the (VAD-filtered) audio, reported between decode windows.
+    // The segment callbacks are unusable with DTW on: whisper.cpp passes them a
+    // segment index where the count of new segments belongs.
+    let mut last_percent = -1;
+    params.set_progress_callback_safe(move |percent: i32| {
+        if percent > last_percent {
+            last_percent = percent;
+            tracing::info!(target: "auohp_core::progress", "transcription: {percent}%");
+        }
+    });
+
     tracing::debug!("Whisper: running inference on {} samples", audio.len());
     state
         .full(params, &audio)
         .context("Whisper inference failed")?;
+    tracing::info!(target: "auohp_core::progress", "transcription: finished");
 
     // full_n_segments returns a bare c_int---no Result, no ? needed.
     let n_segs = state.full_n_segments();
